@@ -93,8 +93,8 @@ export function PageHeader({
 }) {
   return (
     <header className="pt-safe sticky top-0 z-30 border-b border-slate-200 bg-white">
-      <div className="mx-auto flex h-16 w-full max-w-screen-2xl items-center gap-2 px-4 sm:gap-3 sm:px-6 lg:px-8">
-        <div className={cn("flex items-center gap-2 sm:gap-3", leading && "hidden md:flex")}>
+      <div className="flex h-16 w-full items-center gap-2 px-4 sm:gap-3 sm:px-6 lg:px-8">
+        <div className="hidden items-center gap-3 md:flex">
           <Tooltip>
             <TooltipTrigger asChild>
               <SidebarTrigger className="-ml-1.5 size-8 text-slate-500 hover:text-slate-900" />
@@ -120,8 +120,8 @@ export function PageHeader({
   );
 }
 
-/** Wide fluid page body (up to max-w-screen-2xl), with room for the phone tab bar. */
+/** Full-width page body (aligned with the header, starts right after the sidebar), with room for the phone tab bar. */
 export function Page({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <div className={cn("page-bottom mx-auto w-full max-w-screen-2xl px-4 pt-5 sm:px-6 sm:pt-6 lg:px-8", className)}>{children}</div>;
+  return <div className={cn("page-bottom w-full px-4 pt-5 sm:px-6 sm:pt-6 lg:px-8", className)}>{children}</div>;
 }
 
