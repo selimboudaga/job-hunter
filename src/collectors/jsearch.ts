@@ -72,9 +72,14 @@ function salary(j: JSearchJob): string | undefined {
 }
 
 async function search(s: Search, key: string, ctx: CollectContext): Promise<JSearchJob[]> {
-  const params = new URLSearchParams({ query: s.query, page: '1', num_pages: '1', date_posted: 'week', language: 'en' });
+  // 'month' + no language filter for country searches: 'week' + language=en returned 1 job instead of 10 for Tunisia
+  // (2026-12-01 probe; most Tunisian postings are in French). Repeats across runs are removed by dedupe.
+  const params = new URLSearchParams({ query: s.query, page: '1', num_pages: '1', date_posted: 'month' });
   if (s.country) params.set('country', s.country);
-  else params.set('work_from_home', 'true');
+  else {
+    params.set('work_from_home', 'true');
+    params.set('language', 'en');
+  }
   const res = await fetch(`${ENDPOINT}?${params}`, {
     headers: { 'X-RapidAPI-Key': key, 'X-RapidAPI-Host': HOST },
     signal: AbortSignal.timeout(60_000),
