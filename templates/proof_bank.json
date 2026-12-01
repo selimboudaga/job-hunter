@@ -1,0 +1,54 @@
+{
+  "_rules": "The AI only picks proof IDs; it never writes these sentences, so no claim can be invented. Every fact comes from the CV. proof_1 must have type 'internship_final': its text continues 'During my final-year internship at Celestial Wave Digital, ...' / 'Lors de mon stage de fin d'études chez Celestial Wave Digital, ...'. proof_2 is any 'other' ID: its text is a full sentence that already contains its transition ('also' / 'également').",
+  "proofs": [
+    {
+      "id": "winourent_saas",
+      "type": "internship_final",
+      "tags": ["fullstack", "backend", "nestjs", "saas", "architecture", "mongodb", "auth"],
+      "en": "I developed WinouRent, a multi-tenant SaaS platform for car-rental agencies, from its backend architecture to its deployment in production.",
+      "fr": "j'ai développé WinouRent, une plateforme SaaS multi-tenant destinée aux agences de location de voitures, de l'architecture backend jusqu'à sa mise en production."
+    },
+    {
+      "id": "provisioning_devops",
+      "type": "internship_final",
+      "tags": ["devops", "docker", "nginx", "cicd", "infrastructure", "redis", "automation"],
+      "en": "I automated the deployment of a dedicated environment for each new client, and set up the CI/CD pipeline and monitoring of the platform in production.",
+      "fr": "j'ai automatisé le déploiement d'un environnement dédié pour chaque nouveau client, et mis en place la chaîne CI/CD ainsi que le monitoring de la plateforme en production."
+    },
+    {
+      "id": "ai_assistant",
+      "type": "internship_final",
+      "tags": ["ai", "llm", "rag", "embeddings", "tool-calling"],
+      "en": "I developed a multilingual AI assistant that answers business questions in natural language while accessing only authorized data.",
+      "fr": "j'ai conçu un assistant IA multilingue capable de répondre à des questions métier en langage naturel, en n'accédant qu'aux données autorisées."
+    },
+    {
+      "id": "proxym_ai_frontend",
+      "type": "other",
+      "tags": ["frontend", "react", "ai", "rag", "spring", "node", "postgresql"],
+      "en": "At Proxym IT, I also contributed to an AI tool that generates React projects from a text description, where I developed the chat interface, the authentication and a Node.js processing service.",
+      "fr": "Chez Proxym IT, j'ai également contribué à un outil d'IA générant des projets React à partir d'une description textuelle, en développant l'interface de chat, l'authentification et un service de traitement Node.js."
+    },
+    {
+      "id": "eps_tracking_tool",
+      "type": "other",
+      "tags": ["fullstack", "react", "dashboard", "crm", "api", "security", "testing"],
+      "en": "I also developed a CRM platform that is used daily by 77 members of a student organization.",
+      "fr": "J'ai également développé une plateforme CRM utilisée quotidiennement par 77 membres d'une organisation étudiante."
+    },
+    {
+      "id": "tulds_hub",
+      "type": "other",
+      "tags": ["frontend", "automation", "apps-script", "events", "email"],
+      "en": "I also developed the registration platform of a national conference, which handled 515 participants and sent each of them a personalized ticket automatically.",
+      "fr": "J'ai également développé la plateforme d'inscription d'une conférence nationale, qui a géré 515 participants et leur a envoyé automatiquement un ticket personnalisé."
+    },
+    {
+      "id": "internships_breadth",
+      "type": "other",
+      "tags": ["general", "versatility", "frontend", "backend"],
+      "en": "Since 2023, I have also completed five internships covering frontend, backend and AI features across several technology stacks.",
+      "fr": "Depuis 2023, j'ai également effectué cinq stages couvrant le frontend, le backend et des fonctionnalités d'IA, sur des technologies variées."
+    }
+  ]
+}

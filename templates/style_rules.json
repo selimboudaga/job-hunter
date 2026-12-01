@@ -1,0 +1,129 @@
+{
+  "ai_writes_only": {
+    "fit_focus": "Noun phrase, 4–12 words, no final period, naming the main technical need of the posting that Selim's experience covers. It completes: 'particularly to …' / 'notamment sur …'. Examples: 'the development of TypeScript services in production' / 'le développement de services TypeScript en production'.",
+    "proof_1_id": "ID from proof_bank with type internship_final, most relevant to the posting.",
+    "proof_2_id": "ID from proof_bank with type other, second most relevant.",
+    "greeting": "EN: 'Dear Ms {last_name},' / 'Dear Mr {last_name},' if the contact is known, else 'Dear Hiring Manager,'. FR: 'Madame {nom},' / 'Monsieur {nom},' if known, else 'Madame, Monsieur,'.",
+    "salutation": "FR only, repeated in the closing formula: 'Madame', 'Monsieur' or 'Madame, Monsieur' (matches the greeting)."
+  },
+  "filled_by_code": [
+    "availability",
+    "company",
+    "company_location",
+    "cover_letter_phrase",
+    "date_en",
+    "date_fr",
+    "email",
+    "headline",
+    "job_title",
+    "linkedin_url",
+    "location_line",
+    "opening_stack",
+    "phone",
+    "source_phrase"
+  ],
+  "code_values": {
+    "location_line": {
+      "en": {
+        "onsite_tn": "based in Sousse",
+        "remote": "based in Sousse, Tunisia (UTC+1)"
+      },
+      "fr": {
+        "onsite_tn": "basé à Sousse",
+        "remote": "basé à Sousse (UTC+1)"
+      }
+    },
+    "source_phrase": {
+      "en": ", published on {source}",
+      "fr": " (offre publiée sur {source})",
+      "_note": "Empty string if the source is unknown."
+    },
+    "cover_letter_phrase": {
+      "en": " and cover letter",
+      "fr": " ainsi que ma lettre de motivation",
+      "_note": "Only when a cover letter PDF is attached."
+    },
+    "availability": {
+      "en": "immediately",
+      "fr": "immédiatement"
+    },
+    "headline": {
+      "en": "Full-Stack Software Engineer",
+      "fr": "Ingénieur logiciel Full-Stack"
+    },
+    "opening_stack": {
+      "en": "NestJS and React",
+      "fr": "NestJS et React",
+      "_rule": "Default pair. If the posting names another backend from the CV (Node.js, Spring Boot, FastAPI, .NET, Flask), use '<that backend> and React' / '<backend> et React'."
+    }
+  },
+  "banned_phrases": {
+    "en": [
+      "I am excited",
+      "I'm excited",
+      "thrilled",
+      "passionate",
+      "passion for",
+      "dynamic",
+      "fast-paced",
+      "leverage",
+      "synergy",
+      "cutting-edge",
+      "innovative",
+      "I believe I would be a great fit",
+      "perfect fit",
+      "dream job",
+      "esteemed",
+      "delve",
+      "tapestry",
+      "landscape",
+      "journey",
+      "testament",
+      "furthermore",
+      "moreover",
+      "in today's",
+      "ever-evolving",
+      "seamless",
+      "robust solution",
+      "I am confident that",
+      "go-getter",
+      "team player",
+      "hardworking",
+      "detail-oriented",
+      "results-driven",
+      "—"
+    ],
+    "fr": [
+      "passionné",
+      "passion pour",
+      "dynamique",
+      "motivé",
+      "rigoureux",
+      "esprit d'équipe",
+      "force de proposition",
+      "challenge",
+      "défi stimulant",
+      "en constante évolution",
+      "à la pointe",
+      "innovant",
+      "synergie",
+      "profil idéal",
+      "parfaitement",
+      "n'hésitez pas",
+      "de plus",
+      "par ailleurs",
+      "en outre",
+      "véritable",
+      "—"
+    ]
+  },
+  "checks_before_auto_send": [
+    "No '{{' or '}}' left in the output",
+    "Company name and job title both appear",
+    "No banned phrase (case-insensitive)",
+    "fit_focus is 4–12 words",
+    "Output language matches the posting language"
+  ],
+  "tone": "Formal, polite and straight to the point. Short sentences, one idea each. Concrete facts, no adjectives about Selim, no flattery of the company.",
+  "_opening": "The opening, the experience sentences (proof_bank) and the closing are fixed text. The AI only fills the small slots below."
+}

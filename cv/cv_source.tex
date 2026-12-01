@@ -1,0 +1,349 @@
+%-----------------------------------------------------------------------------------------------------------------------------------------------%
+%	The MIT License (MIT)
+%
+%	Copyright (c) 2021 Jitin Nair
+%
+%	Permission is hereby granted, free of charge, to any person obtaining a copy
+%	of this software and associated documentation files (the "Software"), to deal
+%	in the Software without restriction, including without limitation the rights
+%	to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+%	copies of the Software, and to permit persons to whom the Software is
+%	furnished to do so, subject to the following conditions:
+%
+%	THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+%	IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+%	FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+%	AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+%	LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+%	OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+%	THE SOFTWARE.
+%
+%
+%-----------------------------------------------------------------------------------------------------------------------------------------------%
+%
+%   SINGLE SOURCE for both CV versions. Do not compile this file directly; compile a wrapper:
+%     cv_en.tex   \def\cvlang{en}
+%     cv_fr.tex   \def\cvlang{fr}
+%   \tr{English}{Français} picks the language.
+%
+%-----------------------------------------------------------------------------------------------------------------------------------------------%
+
+\ifdefined\cvlang\else\def\cvlang{en}\fi
+\newif\ifcvfrench
+\def\cvLangFR{fr}
+\ifx\cvlang\cvLangFR \cvfrenchtrue\fi
+
+\documentclass[a4paper,10.7pt]{article}
+
+%----------------------------------------------------------------------------------------
+%	PACKAGES
+%----------------------------------------------------------------------------------------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{url}
+\usepackage{parskip}
+\RequirePackage{color}
+\RequirePackage{graphicx}
+\usepackage[usenames,dvipsnames]{xcolor}
+\usepackage[scale=0.88, top=0.85cm, bottom=0.85cm]{geometry}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{supertabular}
+\usepackage{titlesec}
+\usepackage{multicol}
+\usepackage{multirow}
+\usepackage[style=authoryear,sorting=ynt, maxbibnames=2]{biblatex}
+\usepackage[unicode, draft=false]{hyperref}
+
+% ATS: map every glyph (incl. ligatures) to Unicode so the PDF text extracts cleanly
+\input{glyphtounicode}
+\pdfgentounicode=1
+
+% ATS: no automatic hyphenation and no line breaks at explicit hyphens
+% (a break in "permission-based" was extracted as "permissionbased")
+\hyphenpenalty=10000
+\exhyphenpenalty=10000
+\emergencystretch=3em
+
+% Language switch
+\newcommand{\tr}[2]{\ifcvfrench#2\else#1\fi}
+
+% Semi-bold look (Latin Modern has no semi-bold): fill + thin outline stroke on the glyphs
+\newcommand{\semibold}[1]{\pdfliteral{2 Tr 0.25 w}#1\pdfliteral{0 Tr 1 w}}
+
+%----------------------------------------------------------------------------------------
+%	FORMATTING
+%----------------------------------------------------------------------------------------
+
+% Colors
+\definecolor{primary}{RGB}{0, 0, 0}
+\definecolor{secondary}{RGB}{0, 0, 0}
+\definecolor{accent} {RGB}{0, 0, 0}
+\definecolor{sectiontitle}{RGB}{31, 90, 150}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=accent,
+    urlcolor=accent,
+    breaklinks=true
+}
+
+% Section formatting
+\titleformat{\section}
+    {\large\bfseries\color{sectiontitle}\raggedright}
+    {}{0em}
+    {}
+    [\color{primary}\titlerule]
+
+\titlespacing{\section}{0pt}{9pt}{5pt}
+
+% Reduced spacing
+\setlength{\parskip}{0.25em}
+
+% Slightly more leading so dense multi-line bullets stay readable
+\linespread{1.10}
+
+% Column types
+\newcolumntype{C}{>{\centering\arraybackslash}X}
+\newlength{\fullcollw}
+\setlength{\fullcollw}{0.47\textwidth}
+
+% Job environments
+\newenvironment{jobshort}[2]
+{
+    \vspace{-2pt}
+    \begin{tabularx}{\linewidth}{@{}l X r@{}}
+    \normalsize\textbf{\color{secondary}#1} & \hfill & \textit{\small #2} \\[1pt]
+    \end{tabularx}
+    \vspace{-6pt}
+}
+{}
+
+% Project entries: no role line, so the title sits directly on top of the bullets
+\newenvironment{projectshort}[2]
+{
+    \vspace{-2pt}
+    \begin{tabularx}{\linewidth}{@{}l X r@{}}
+    \normalsize\textbf{\color{secondary}#1} & \hfill & \textit{\small #2} \\
+    \end{tabularx}
+    \vspace{-14pt}
+}
+{}
+
+%----------------------------------------------------------------------------------------
+%	BEGIN DOCUMENT
+%----------------------------------------------------------------------------------------
+\begin{document}
+
+\pagestyle{empty}
+
+%----------------------------------------------------------------------------------------
+%	HEADER
+%----------------------------------------------------------------------------------------
+
+\begin{center}
+    {\LARGE\bfseries\color{sectiontitle}Selim Boudagga}
+
+    \vspace{5pt}
+
+    {\normalsize\semibold{%
+    \href{https://github.com/selimboudaga}{Github} \ | \
+    \href{https://www.linkedin.com/in/selim-b-685a80309/}{LinkedIn} \ | \
+    \href{https://portfolio-website-alpha-blue.vercel.app/}{Portfolio} \ | \
+    \href{mailto:selim8boudaga@gmail.com}{selim8boudaga@gmail.com} \ | \
+    \href{tel:+21693390222}{+216 93 390 222} \ | \
+    \textcolor{accent}{\tr{Sousse, Tunisia}{Sousse, Tunisie}}%
+    }}
+\end{center}
+
+\vspace{3pt}
+
+%----------------------------------------------------------------------------------------
+%	ABOUT
+%----------------------------------------------------------------------------------------
+\section{\tr{About}{Profil}}
+\tr{Fresh software engineering graduate with a strong foundation in full stack development and deployment, and a growing passion for AI. Eager to keep learning and take on bigger challenges.}
+{Ingénieur logiciel fraîchement diplômé, doté de solides bases en développement full stack et en déploiement, et d'une passion grandissante pour l'IA. Désireux de continuer à apprendre et de relever de plus grands défis.}
+
+%----------------------------------------------------------------------------------------
+%	SKILLS
+%----------------------------------------------------------------------------------------
+\section{\tr{Skills}{Compétences}}
+
+\vspace{-3pt}
+\begin{tabularx}{\linewidth}{@{}l X@{}}
+\textbf{\tr{Programming}{Programmation}} & TypeScript, JavaScript, Java, Python, C, C++ \\
+\textbf{Full Stack} & Next.js, React.js, TailwindCSS, NestJS, Node.js, FastAPI, Spring Boot, .NET, gRPC, Selenium \\
+\textbf{\tr{AI}{IA}} & LLM tool-calling, RAG, embeddings, Hugging Face, scikit-learn, Matplotlib, pandas, NumPy \\
+\textbf{\tr{Databases}{Bases de données}} & MongoDB, PostgreSQL, MySQL, Redis, Prisma ORM, Mongoose \\
+\textbf{\tr{DevOps \& Tools}{DevOps \& Outils}} & Docker, Nginx, GitHub Actions (CI/CD), Git, Linux, Sentry, Postman, Figma \\
+\textbf{\tr{Languages}{Langues}} & \tr{Arabic (Native), English, French}{Arabe (langue maternelle), Anglais, Français} \\
+\end{tabularx}
+
+%----------------------------------------------------------------------------------------
+%	WORK EXPERIENCE
+%----------------------------------------------------------------------------------------
+\section{\tr{Work Experience}{Expérience professionnelle}}
+
+\begin{jobshort}{\href{https://celestialwavedigital.com/}{Celestial Wave Digital}}{\tr{Feb 2026 -- Sep 2026}{Févr. 2026 -- Sept. 2026}}
+\textit{\tr{End-of-Studies Internship --- Full Stack Developer}{Stage de fin d'études --- Développeur Full Stack}}
+\begin{itemize}[nosep, leftmargin=1em, itemsep=3pt, topsep=3pt]
+    \item \tr{Built \textbf{WinouRent}, a \textbf{multi-tenant SaaS} for car-rental agencies, spread across \textbf{6 deployable services} on a \textbf{Clean Architecture} NestJS/MongoDB backend, with \textbf{REST APIs} secured by \textbf{JWT/OAuth2} authentication and \textbf{permission-based RBAC}, automated contract and invoice \textbf{PDF} generation, and a \textbf{gRPC} car-catalogue microservice.}
+    {Développement de \textbf{WinouRent}, un \textbf{SaaS multi-tenant} pour agences de location de voitures, réparti sur \textbf{6 services déployables} autour d'un backend NestJS/MongoDB en \textbf{Clean Architecture}, avec des \textbf{API REST} sécurisées par authentification \textbf{JWT/OAuth2} et un \textbf{RBAC basé sur les permissions}, la génération automatique de contrats et factures en \textbf{PDF}, et un microservice \textbf{gRPC} de catalogue de voitures.}
+    \item \tr{Automated \textbf{single-tenant provisioning}, deploying a dedicated \textbf{Docker} container, database, and \textbf{TLS} domain for each subscribed agency, with \textbf{Nginx} as a reverse proxy and SaaS data synchronized via \textbf{BullMQ/Redis}.}
+    {Automatisation du \textbf{provisionnement single-tenant}, avec le déploiement d'un conteneur \textbf{Docker}, d'une base de données et d'un domaine \textbf{TLS} dédiés pour chaque agence abonnée, \textbf{Nginx} en reverse proxy et la synchronisation des données SaaS via \textbf{BullMQ/Redis}.}
+    \item \tr{Engineered a \textbf{multilingual AI assistant} using \textbf{DeepSeek API} for natural-language business prompts, combining \textbf{LLM tool-calling} with a whitelisted semantic layer and \textbf{local embeddings} for efficient query routing.}
+    {Conception d'un \textbf{assistant IA multilingue} basé sur l'\textbf{API DeepSeek} pour les requêtes métier en langage naturel, combinant le \textbf{tool-calling LLM} avec une couche sémantique en liste blanche et des \textbf{embeddings locaux} pour un routage efficace des requêtes.}
+    \item \tr{Deployed the platform to production on a shared VPS with \textbf{GitHub Actions CI/CD}, a two-layer reverse proxy, and \textbf{Sentry} / Portainer monitoring.}
+    {Mise en production de la plateforme sur un VPS mutualisé avec \textbf{CI/CD GitHub Actions}, un reverse proxy à deux niveaux et une supervision \textbf{Sentry} / Portainer.}
+\end{itemize}
+\textit{\small \tr{Technologies:}{Technologies~:} NestJS, TypeScript, MongoDB, Mongoose, React.js, TailwindCSS, TanStack Query, Zod, JWT, OAuth2.0, httpOnly cookies, Docker, Nginx, BullMQ, Redis, gRPC, DeepSeek API, Puppeteer, Cheerio, MinIO, GitHub Actions, Sentry, Portainer}
+\end{jobshort}
+
+\vspace{3pt}
+
+\begin{jobshort}{\href{https://www.proxym-group.com/}{Proxym IT}}{\tr{Jul 2025 -- Aug 2025}{Juil. 2025 -- Août 2025}}
+\textit{\tr{Front-end Developer Intern}{Stagiaire Développeur Front-end}}
+\begin{itemize}[nosep, leftmargin=1em, itemsep=3pt, topsep=3pt]
+    \item \tr{Collaborated with the backend team on an \textbf{AI-powered tool} generating \textbf{React} projects from user prompts, using \textbf{Spring Boot} and the \textbf{Gemini API} with \textbf{RAG} for custom packages and components; built the chat features, \textbf{JWT/OTP} authentication and \textbf{lazy loading} on the frontend, plus a \textbf{Node.js} service parsing AI output into project files stored in \textbf{PostgreSQL}.}
+    {Collaboration avec l'équipe backend sur un \textbf{outil basé sur l'IA} générant des projets \textbf{React} à partir de prompts utilisateur, avec \textbf{Spring Boot} et l'\textbf{API Gemini} associée au \textbf{RAG} pour les packages et composants personnalisés ; développement côté frontend des fonctionnalités de chat, de l'authentification \textbf{JWT/OTP} et du \textbf{lazy loading}, ainsi que d'un service \textbf{Node.js} transformant la sortie de l'IA en fichiers de projet stockés dans \textbf{PostgreSQL}.}
+\end{itemize}
+\textit{\small \tr{Technologies:}{Technologies~:} React.js, TailwindCSS, ShadcnUI, Axios, Spring Boot, PostgreSQL, Node.js, Gemini API}
+\end{jobshort}
+
+\vspace{3pt}
+
+\begin{jobshort}{\href{https://healutherapy.com/}{Healu Therapy}}{\tr{Jun 2025 -- Jul 2025}{Juin 2025 -- Juil. 2025}}
+\textit{\tr{Front-end Developer Intern}{Stagiaire Développeur Front-end}}
+\begin{itemize}[nosep, leftmargin=1em, itemsep=3pt, topsep=3pt]
+    \item \tr{Developed doctors' therapy \textbf{dashboard} with statistics, patient management, appointment scheduling, and authentication.}
+    {Développement d'un \textbf{tableau de bord} de thérapie pour médecins : statistiques, gestion des patients, prise de rendez-vous et authentification.}
+\end{itemize}
+\textit{\small \tr{Technologies:}{Technologies~:} React.js, TailwindCSS, ShadcnUI, Axios}
+\end{jobshort}
+
+\vspace{3pt}
+
+\begin{jobshort}{\href{https://classquiz.tn/ar}{Class Quiz}}{\tr{Jul 2024 -- Sep 2024}{Juil. 2024 -- Sept. 2024}}
+\textit{\tr{Fullstack Web Developer Intern}{Stagiaire Développeur Web Fullstack}}
+\begin{itemize}[nosep, leftmargin=1em, itemsep=3pt, topsep=3pt]
+    \item \tr{Created \textbf{educational quiz website} from Figma designs, converting \textbf{JSON} to \textbf{Markdown/HTML} and integrating via \textbf{FastAPI}.}
+    {Création d'un \textbf{site de quiz éducatif} à partir de maquettes Figma, avec conversion de \textbf{JSON} en \textbf{Markdown/HTML} et intégration via \textbf{FastAPI}.}
+\end{itemize}
+\textit{\small \tr{Technologies:}{Technologies~:} Python FastAPI, React.js, TailwindCSS}
+\end{jobshort}
+
+\vspace{3pt}
+
+\begin{jobshort}{\href{https://apeiron-tech.com/}{APEIRON Technologies}}{\tr{Aug 2023 -- Sep 2023}{Août 2023 -- Sept. 2023}}
+\textit{\tr{Full Stack Developer Intern}{Stagiaire Développeur Full Stack}}
+\begin{itemize}[nosep, leftmargin=1em, itemsep=3pt, topsep=3pt]
+    \item \tr{Built a secure \textbf{chat application} using \textbf{JWT authentication} and the \textbf{OpenAI API}.}
+    {Développement d'une \textbf{application de chat} sécurisée avec \textbf{authentification JWT} et l'\textbf{API OpenAI}.}
+\end{itemize}
+\textit{\small \tr{Technologies:}{Technologies~:} Python Flask, JWT, MySQL, Postman, OpenAI API}
+\end{jobshort}
+
+%----------------------------------------------------------------------------------------
+%	PROJECTS
+%----------------------------------------------------------------------------------------
+\newpage
+
+\section{\tr{Personal Projects}{Projets personnels}}
+
+\begin{projectshort}{\href{https://eps-tracking-tool-five.vercel.app}{EPs Tracking Tool}}{\tr{Jul 2026 -- Present}{Juil. 2026 -- Aujourd'hui}}
+
+\begin{itemize}[nosep, leftmargin=1em, itemsep=3pt, topsep=0pt]
+\item \tr{Developed a \textbf{CRM platform} with interactive \textbf{dashboards} and an \textbf{admin panel} to manage customer journeys across 3 \textbf{AIESEC Hadrumet} Outgoing Exchange departments, serving \textbf{77 daily users}. Built on \textbf{Clean Architecture}, with automated \textbf{EXPA GraphQL integration} and \textbf{Google Sheets synchronization}.}
+{Développement d'une \textbf{plateforme CRM} avec des \textbf{tableaux de bord} interactifs et un \textbf{panneau d'administration} pour gérer les parcours clients de 3 départements Outgoing Exchange d'\textbf{AIESEC Hadrumet}, utilisée par \textbf{77 utilisateurs quotidiens}. Conçue en \textbf{Clean Architecture}, avec \textbf{intégration GraphQL EXPA} automatisée et \textbf{synchronisation Google Sheets}.}
+\item \tr{Developed a secure \textbf{REST API} with \textbf{JWT access/refresh tokens}, \textbf{Google OAuth2}, and \textbf{RBAC}. Deployed on \textbf{Vercel} through \textbf{CI/CD} and load-tested using \textbf{Grafana k6}.}
+{Développement d'une \textbf{API REST} sécurisée avec \textbf{jetons JWT d'accès/rafraîchissement}, \textbf{Google OAuth2} et \textbf{RBAC}. Déploiement sur \textbf{Vercel} via \textbf{CI/CD} et tests de charge avec \textbf{Grafana k6}.}
+\end{itemize}
+\textit{\small \tr{Technologies:}{Technologies~:} React.js, TypeScript, TailwindCSS, ShadcnUI, Recharts.js, TanStack Query, Express.js, Prisma, Supabase, GraphQL, Google Sheets API, Vercel, GitHub Actions, Nodemailer, Grafana k6}
+\end{projectshort}
+
+\vspace{9pt}
+
+\begin{projectshort}{\href{https://cv-maker-liart-nu.vercel.app/builder}{CV Maker}}{\tr{Aug 2026}{Août 2026}}
+\begin{itemize}[nosep, leftmargin=1em, itemsep=3pt, topsep=0pt]
+    \item \tr{CV builder offering 3 professional templates, \textbf{AI}-enhanced input rewriting, live preview and instant \textbf{PDF} export; cut preparation time by up to \textbf{60\%} and raised outgoing-exchange department performance by \textbf{30\%}.}
+    {Générateur de CV proposant 3 modèles professionnels, une réécriture des saisies assistée par \textbf{IA}, un aperçu en direct et un export \textbf{PDF} instantané ; temps de préparation réduit jusqu'à \textbf{60~\%} et performance du département outgoing exchange augmentée de \textbf{30~\%}.}
+\end{itemize}
+\textit{\small \tr{Technologies:}{Technologies~:} Next.js, TailwindCSS, ShadcnUI, Puppeteer, Groq API}
+\end{projectshort}
+
+\vspace{9pt}
+
+\begin{projectshort}{\href{https://tulds.vercel.app/}{Tu'LDS Hub}}{\tr{Apr 2026}{Avr. 2026}}
+\begin{itemize}[nosep, leftmargin=1em, itemsep=3pt, topsep=0pt]
+    \item \tr{Registration platform for a national \textbf{AIESEC} conference covering \textbf{12 local committees} of around 10 departments each, with an automated \textbf{personalized email ticket} sent to every attendee; drew \textbf{515 registrations}.}
+    {Plateforme d'inscription pour une conférence nationale \textbf{AIESEC} couvrant \textbf{12 comités locaux} d'environ 10 départements chacun, avec l'envoi automatique d'un \textbf{billet personnalisé par e-mail} à chaque participant ; \textbf{515 inscriptions} enregistrées.}
+\end{itemize}
+\textit{\small \tr{Technologies:}{Technologies~:} React.js, TailwindCSS, GSAP, Framer Motion, Google Sheets, Google Apps Script, Cloudinary, Google Slides}
+\end{projectshort}
+
+\vspace{9pt}
+
+\begin{projectshort}{\href{https://github.com/selimboudaga/Replate}{Replate}}{\tr{Nov 2025}{Nov. 2025}}
+\begin{itemize}[nosep, leftmargin=1em, itemsep=3pt, topsep=0pt]
+    \item \tr{\textbf{Web platform} connecting consumers with local businesses to rescue surplus food, with an AI assistant integrating \textbf{Groq API} and role-based access.}
+    {\textbf{Plateforme web} mettant en relation consommateurs et commerces locaux pour sauver les invendus alimentaires, avec un assistant IA intégrant l'\textbf{API Groq} et un contrôle d'accès basé sur les rôles.}
+\end{itemize}
+\textit{\small \tr{Technologies:}{Technologies~:} Next.js, .NET Core, MySQL, TailwindCSS, ShadcnUI, Groq API, JWT, Cloudinary}
+\end{projectshort}
+
+\vspace{9pt}
+
+\begin{projectshort}{\href{https://www.smileformationacademy.com/}{\tr{Learning Management System}{Plateforme LMS}}}{\tr{Aug 2025}{Août 2025}}
+\begin{itemize}[nosep, leftmargin=1em, itemsep=3pt, topsep=0pt]
+    \item \tr{Complete \textbf{LMS} with drag-and-drop admin, role management, analytics dashboard, \textbf{OAuth2} authentication, \textbf{real-time }chat, and security protection.}
+    {\textbf{LMS} complet avec administration par glisser-déposer, gestion des rôles, tableau de bord analytique, authentification \textbf{OAuth2}, chat \textbf{en temps réel} et protections de sécurité.}
+\end{itemize}
+\textit{\small \tr{Technologies:}{Technologies~:} Next.js, TailwindCSS, ShadcnUI, Resend, Neon (PostgreSQL), Prisma, Arcjet, Socket.io}
+\end{projectshort}
+
+%----------------------------------------------------------------------------------------
+%	EDUCATION
+%----------------------------------------------------------------------------------------
+\section{\tr{Education}{Formation}}
+
+\textbf{\tr{National Engineering Degree in Computer Science (Software Engineering)}{Diplôme National d'Ingénieur en Informatique (Génie Logiciel)}} \hfill 2021 – 2026 \\
+\tr{Higher Institute of Applied Sciences and Technology of Sousse, Tunisia}{Institut Supérieur des Sciences Appliquées et de Technologie de Sousse, Tunisie} \\
+\textit{\footnotesize \tr{Key Subjects:   System Design, SQL/PL-SQL, Data Science, AI, Big Data, Computer Vision, Web Development, Linux}{Matières principales~: Conception de systèmes, SQL/PL-SQL, Science des données, IA, Big Data, Vision par ordinateur, Développement web, Linux}}
+
+%----------------------------------------------------------------------------------------
+%	EXTRACURRICULAR ACTIVITIES
+%----------------------------------------------------------------------------------------
+\section{\tr{Extracurricular Activities}{Activités associatives}}
+
+\textbf{AIESEC Hadrumet - Information Management} \hfill \tr{Nov 2026 -- Present}{Nov. 2026 -- Aujourd'hui} \\
+\textit{\tr{Local Committee Vice President}{Vice-Président du Comité Local}}
+
+\vspace{2pt}
+
+\textbf{AIESEC Hadrumet - Local Committee Support} \hfill \tr{May 2026 -- Oct 2026}{Mai 2026 -- Oct. 2026} \\
+\textit{\tr{Team Leader, IT Project Management}{Chef d'équipe, Gestion de projets IT}}
+
+\vspace{2pt}
+
+\textbf{AIESEC Hadrumet - Information Management} \hfill \tr{Nov 2025 -- Present}{Nov. 2025 -- Aujourd'hui} \\
+\textit{\tr{Information Manager}{Responsable de la gestion de l'information}}
+
+\vspace{2pt}
+
+\textbf{\tr{HARDS26 AIESEC Conference - Marketing}{Conférence AIESEC HARDS26 - Marketing}} \hfill \tr{Jan 2026 -- Feb 2026}{Janv. 2026 -- Févr. 2026} \\
+\textit{\tr{Organizing Committee Member}{Membre du comité d'organisation}}
+
+\vspace{2pt}
+
+\textbf{AIESEC Hadrumet - Incoming Global Volunteer} \hfill \tr{Oct 2024 -- Nov 2025}{Oct. 2024 -- Nov. 2025} \\
+\textit{\tr{Exchange Responsible}{Responsable des échanges}}
+
+\vspace{2pt}
+
+\textbf{\tr{TEDx Event - Sales Manager}{Événement TEDx - Responsable des ventes}} \hfill \tr{Mar 2025 -- Apr 2025}{Mars 2025 -- Avr. 2025} \\
+\textit{\tr{Organizing Committee Member}{Membre du comité d'organisation}}
+
+
+\end{document}

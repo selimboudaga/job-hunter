@@ -1,0 +1,52 @@
+# JobHunter scheduled pipeline: collect -> AI scoring -> Google Sheet.
+#
+# Repository secrets to create (Settings > Secrets and variables > Actions > New repository secret):
+#   GOOGLE_SERVICE_ACCOUNT_JSON  the FULL JSON content of the service-account key file (not a path)
+#   SHEET_ID                     the Google Sheet ID (from its URL: /spreadsheets/d/<SHEET_ID>/edit)
+#   CLAUDE_CODE_OAUTH_TOKEN      output of `claude setup-token` (Pro plan, primary scorer)
+#   GEMINI_API_KEY               Google AI Studio API key (fallback scorer)
+#   RAPIDAPI_KEY                 RapidAPI key subscribed to JSearch
+#
+# Schedule: GitHub cron is UTC. Tunis = UTC+1 all year (no DST).
+#   05:00 UTC = 06:00 Tunis | 10:00 UTC = 11:00 Tunis | 14:00 UTC = 15:00 Tunis | 18:00 UTC = 19:00 Tunis
+# (GitHub may start scheduled runs a few minutes late.)
+
+name: pipeline
+
+on:
+  schedule:
+    - cron: '0 5,10,14,18 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: pipeline
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  pipeline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+      SHEET_ID: ${{ secrets.SHEET_ID }}
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      RAPIDAPI_KEY: ${{ secrets.RAPIDAPI_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Install Claude Code CLI
+        run: npm i -g @anthropic-ai/claude-code
+
+      - name: Run pipeline
+        run: npm run pipeline
