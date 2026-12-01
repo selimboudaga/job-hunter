@@ -53,6 +53,9 @@ export function parseCards(html: string): Card[] {
 
 export const tanitjobs: Collector = {
   source: 'Tanitjobs',
+  // Tanitjobs answers 403 to GitHub Actions IPs (bot protection, never bypassed): in CI its jobs come from the
+  // Tanitjobs alert emails (GmailAlert source) instead. Still runs from a normal machine.
+  enabled: () => !process.env.GITHUB_ACTIONS,
   async collect(ctx) {
     const cards = new Map<string, Card>();
     for (const [i, url] of LISTINGS.entries()) {

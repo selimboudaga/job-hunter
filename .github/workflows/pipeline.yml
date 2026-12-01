@@ -11,14 +11,14 @@
 # Without APPS_SCRIPT_URL / APPS_SCRIPT_TOKEN, apply kits are still built, just without a PDF in Drive.
 #
 # Schedule: GitHub cron is UTC. Tunis = UTC+1 all year (no DST).
-#   05:00 UTC = 06:00 Tunis | 10:00 UTC = 11:00 Tunis | 14:00 UTC = 15:00 Tunis | 18:00 UTC = 19:00 Tunis
-# (GitHub may start scheduled runs a few minutes late.)
+#   05:17 UTC = 06:17 Tunis | 10:17 UTC = 11:17 | 14:17 UTC = 15:17 | 18:17 UTC = 19:17
+# Minute 17, not 0: GitHub delays or drops scheduled runs at the top of the hour (both :00 runs on 2026-12-01 never started).
 
 name: pipeline
 
 on:
   schedule:
-    - cron: '0 5,10,14,18 * * *'
+    - cron: '17 5,10,14,18 * * *'
   workflow_dispatch:
 
 concurrency:

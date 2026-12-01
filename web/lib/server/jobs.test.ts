@@ -211,6 +211,8 @@ test('location: a list of 4+ places is shortened (Worldwide if eligibility World
   assert.equal(shortLocation(countries, 'Worldwide'), 'Worldwide');
   assert.equal(shortLocation(countries, 'EMEA'), 'Afghanistan, Albania +4 more');
   assert.equal(shortLocation('Germany; France; Spain; Italy', ''), 'Germany, France +2 more');
+  const world = Array.from({ length: 201 }, (_, i) => `Country${i}`).join(', '); // Pavago-like list, eligibility Unknown
+  assert.equal(shortLocation(world, 'Unknown'), 'Worldwide');
   assert.equal(shortLocation('Sousse, Sousse, Tunisia', 'Worldwide'), 'Sousse, Sousse, Tunisia'); // 3 places: kept
   assert.equal(shortLocation('Remote', 'Worldwide'), 'Remote');
   assert.equal(shortLocation('', 'Worldwide'), '');

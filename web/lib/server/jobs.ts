@@ -139,7 +139,8 @@ export function statusOf(job: Rec): JobStatus | '' {
 export function shortLocation(location: string, remoteEligibility: string): string {
   const parts = location.split(/[,;]/).map((p) => p.trim()).filter(Boolean);
   if (parts.length < 4) return location;
-  if (remoteEligibility.trim() === 'Worldwide') return 'Worldwide';
+  // 20+ places is a "whole world" list (e.g. Pavago: 201 countries) even when the AI tagged it Unknown
+  if (remoteEligibility.trim() === 'Worldwide' || parts.length >= 20) return 'Worldwide';
   return `${parts[0]}, ${parts[1]} +${parts.length - 2} more`;
 }
 
