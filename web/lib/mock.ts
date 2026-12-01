@@ -1,0 +1,479 @@
+/**
+ * DEV-ONLY fixtures for the UI (loaded by ./api.ts only when NEXT_PUBLIC_MOCK=1). In-memory, resets on reload.
+ * Companies are fictional. Auth routes are not mocked (see api.ts).
+ */
+import type { ApplicationDetail, JobCard, JobDetail, JobStatus, JobsView, Stats } from "./types";
+
+const NOW = Date.now();
+const HOUR = 3_600_000;
+const DAY = 24 * HOUR;
+const iso = (offsetMs: number) => new Date(NOW + offsetMs).toISOString();
+
+function app(partial: Partial<ApplicationDetail>): ApplicationDetail {
+  return {
+    id: "app-" + Math.random().toString(36).slice(2, 10),
+    channel: "manual",
+    sendStatus: "",
+    jobTitle: "",
+    toEmail: "",
+    toName: "",
+    language: "en",
+    subject: "",
+    body: "",
+    coverLetterText: "",
+    coverLetterUrl: "",
+    applyUrl: "",
+    queuedAt: "",
+    sendAfter: "",
+    sentAt: "",
+    followupDueAt: "",
+    followedUpAt: "",
+    lastReplyAt: "",
+    replySnippet: "",
+    checks: "",
+    error: "",
+    ...partial,
+  };
+}
+
+const LETTER_EN = `Dear Hiring Team,
+
+I am writing to apply for the {title} position at {company}, which I found on {source}. I am a Full-Stack Software Engineer graduating in 2026, working mainly with Node.js, NestJS, React and TypeScript, and my interest lies in {focus}.
+
+During my final-year internship I built and shipped a NestJS + React platform used daily by the operations team, covering authentication, REST APIs and a PostgreSQL schema. I also built an LLM-powered assistant with retrieval over internal documents.
+
+I am based in Sousse and available immediately. I would welcome the opportunity to discuss how I can contribute to your team.
+
+Kind regards,
+Selim Boudagga`;
+
+const LETTER_FR = `Madame, Monsieur,
+
+Je vous adresse ma candidature au poste de {title} chez {company}, publié sur {source}. Ingénieur logiciel full-stack (diplômé en 2026), je travaille principalement avec Node.js, NestJS, React et TypeScript.
+
+Lors de mon stage de fin d'études, j'ai conçu et livré une plateforme NestJS + React utilisée quotidiennement par l'équipe opérations.
+
+Basé à Sousse, je suis disponible immédiatement. Je serais ravi d'échanger avec vous.
+
+Veuillez agréer, Madame, Monsieur, mes salutations distinguées.
+Selim Boudagga`;
+
+function letter(lang: "en" | "fr", title: string, company: string, source: string, focus = "building reliable web products") {
+  return (lang === "fr" ? LETTER_FR : LETTER_EN)
+    .replace("{title}", title)
+    .replace("{company}", company)
+    .replace("{source}", source)
+    .replace("{focus}", focus);
+}
+
+const DESCRIPTION = `About the role
+We are looking for a junior engineer to join our product team. You will build features end to end, from the database to the UI, and work closely with design and product.
+
+What you will do
+- Build REST/GraphQL APIs with Node.js (NestJS)
+- Build React screens with TypeScript
+- Write tests and take part in code reviews
+
+What we are looking for
+- 0–2 years of experience (internships count)
+- Good knowledge of JavaScript/TypeScript, SQL
+- English (written), French is a plus
+
+How to apply
+Send your CV and a short cover letter through the form on our careers page.`;
+
+interface Seed {
+  id: string;
+  title: string;
+  company: string;
+  location: string;
+  workMode: JobCard["workMode"];
+  score: number | null;
+  status: JobStatus;
+  source: string;
+  postedDaysAgo: number;
+  salary?: string;
+  lang?: "en" | "fr";
+  seniority?: string;
+  reasons?: string;
+  kit?: Partial<ApplicationDetail> | null;
+  hasPdf?: boolean;
+  updatedHoursAgo?: number;
+  notes?: string;
+  remote?: string;
+}
+
+const seeds: Seed[] = [
+  {
+    id: "j-sahel",
+    title: "Full-Stack Developer (NestJS / React)",
+    company: "Sahel Digital",
+    location: "Sousse",
+    workMode: "Hybrid",
+    score: 86,
+    status: "Review",
+    source: "Tanitjobs",
+    postedDaysAgo: 1,
+    lang: "fr",
+    seniority: "Junior",
+    reasons: "Exact stack match (NestJS, React, TypeScript). Junior role, 0–2 years. Hybrid in Sousse. Applications through the company form.",
+    kit: { applyUrl: "https://example.com/careers/sahel/fullstack", coverLetterUrl: "https://drive.google.com/file/d/mock-sahel/view", language: "fr" },
+    hasPdf: true,
+  },
+  {
+    id: "j-orbit",
+    title: "Junior Backend Engineer (Node.js)",
+    company: "Orbit Payments",
+    location: "Remote (EMEA)",
+    workMode: "Remote",
+    score: 74,
+    status: "Review",
+    source: "Remotive",
+    postedDaysAgo: 2,
+    salary: "€28k – €35k",
+    seniority: "Junior",
+    remote: "EMEA",
+    reasons: "Node.js + PostgreSQL backend, junior level. Remote open to EMEA. Payments domain is new but listed as a plus only.",
+    kit: { applyUrl: "https://example.com/jobs/orbit/123" },
+  },
+  {
+    id: "j-kairos",
+    title: "AI Application Engineer (LLM)",
+    company: "Kairos AI",
+    location: "Tunis",
+    workMode: "On-site",
+    score: 63,
+    status: "Review",
+    source: "Keejob",
+    postedDaysAgo: 4,
+    seniority: "Junior / Mid",
+    reasons: "LLM apps with RAG (matches the assistant project). On-site in Tunis (scored lower). Asks for 1–3 years.",
+    kit: { applyUrl: "https://example.com/kairos/apply", coverLetterUrl: "https://drive.google.com/file/d/mock-kairos/view" },
+    hasPdf: true,
+  },
+  {
+    id: "j-monastir",
+    title: "Frontend Developer React",
+    company: "Monastir Soft",
+    location: "Monastir",
+    workMode: "On-site",
+    score: 57,
+    status: "Review",
+    source: "LinkedIn (JSearch)",
+    postedDaysAgo: 6,
+    lang: "fr",
+    reasons: "React frontend, junior. On-site in Monastir. No backend work, so a weaker fit.",
+    kit: { applyUrl: "https://example.com/monastir-soft/react", language: "fr" },
+  },
+  {
+    id: "j-cloudnest",
+    title: "Software Engineer, Backend",
+    company: "Cloudnest",
+    location: "Remote (Worldwide)",
+    workMode: "Remote",
+    score: 79,
+    status: "Queued",
+    source: "We Work Remotely",
+    postedDaysAgo: 1,
+    remote: "Worldwide",
+    reasons: "Node.js/TypeScript backend, entry level welcome. Remote worldwide. Email application to careers@cloudnest.example.",
+    kit: {
+      channel: "email",
+      sendStatus: "Pending",
+      toEmail: "careers@cloudnest.example",
+      toName: "Maya",
+      queuedAt: iso(-35 * 60_000),
+      sendAfter: iso(HOUR + 25 * 60_000),
+    },
+  },
+  {
+    id: "j-atlas",
+    title: "Junior Full-Stack Engineer",
+    company: "Atlas Health",
+    location: "Remote (MENA)",
+    workMode: "Remote",
+    score: 81,
+    status: "Replied",
+    source: "Himalayas",
+    postedDaysAgo: 12,
+    remote: "MENA",
+    updatedHoursAgo: 5,
+    reasons: "Full-stack TypeScript, junior. Remote open to MENA.",
+    kit: {
+      channel: "email",
+      sendStatus: "Sent",
+      toEmail: "jobs@atlashealth.example",
+      sentAt: iso(-6 * DAY),
+      followupDueAt: iso(1 * DAY),
+      lastReplyAt: iso(-5 * HOUR),
+      replySnippet: "Hi Selim, thanks for applying! We'd love to schedule a 30-minute intro call this week. Are you available on Thursday?",
+    },
+  },
+  {
+    id: "j-datavora",
+    title: "Node.js Developer",
+    company: "Datavora",
+    location: "Sousse",
+    workMode: "On-site",
+    score: 72,
+    status: "Sent",
+    source: "TunisieTravail",
+    postedDaysAgo: 9,
+    lang: "fr",
+    updatedHoursAgo: 50,
+    reasons: "Node.js + MongoDB, junior, on-site in Sousse.",
+    kit: { channel: "manual", sendStatus: "Sent", sentAt: iso(-2 * DAY), followupDueAt: iso(5 * DAY), language: "fr", applyUrl: "https://example.com/datavora" },
+  },
+  {
+    id: "j-pixelforge",
+    title: "React Developer",
+    company: "Pixelforge",
+    location: "Remote (Europe)",
+    workMode: "Remote",
+    score: 76,
+    status: "Interview",
+    source: "Arbeitnow",
+    postedDaysAgo: 20,
+    updatedHoursAgo: 30,
+    notes: "Interview Thursday 15:00 (Tunis) with the CTO. Prepare the RAG project demo.",
+    reasons: "React + TypeScript, junior-friendly, remote across Europe incl. North Africa.",
+    kit: { channel: "manual", sendStatus: "Sent", sentAt: iso(-10 * DAY), followedUpAt: iso(-3 * DAY), lastReplyAt: iso(-2 * DAY), replySnippet: "Great, let's book the interview for Thursday at 2pm CET." },
+  },
+  {
+    id: "j-nomad",
+    title: "Full-Stack JavaScript Engineer",
+    company: "Nomad Stack",
+    location: "Remote (Worldwide)",
+    workMode: "Remote",
+    score: 66,
+    status: "New",
+    source: "RemoteOK",
+    postedDaysAgo: 3,
+    salary: "$40k – $55k",
+    remote: "Worldwide",
+    reasons: "JS full-stack, worldwide remote. Mentions 2+ years, borderline.",
+    kit: null,
+  },
+  {
+    id: "j-kasbah",
+    title: "PHP / Laravel Developer",
+    company: "Kasbah Web",
+    location: "Sfax",
+    workMode: "On-site",
+    score: 44,
+    status: "New",
+    source: "Keejob",
+    postedDaysAgo: 8,
+    lang: "fr",
+    reasons: "PHP/Laravel is outside the main stack. On-site in Sfax.",
+    kit: null,
+  },
+  {
+    id: "j-lumen",
+    title: "Frontend Engineer",
+    company: "Lumen Analytics",
+    location: "Remote (EMEA)",
+    workMode: "Remote",
+    score: 61,
+    status: "Rejected",
+    source: "Jobicy",
+    postedDaysAgo: 30,
+    updatedHoursAgo: 72,
+    reasons: "React frontend, remote EMEA.",
+    kit: { channel: "manual", sendStatus: "Sent", sentAt: iso(-21 * DAY), lastReplyAt: iso(-3 * DAY), replySnippet: "Unfortunately we have decided to move forward with other candidates." },
+  },
+];
+
+function build(s: Seed): JobDetail {
+  const lang = s.lang ?? "en";
+  const application = s.kit
+    ? app({
+        jobTitle: s.title,
+        language: lang,
+        subject: lang === "fr" ? `Candidature – ${s.title}` : `Application – ${s.title}`,
+        body:
+          lang === "fr"
+            ? `Bonjour,\n\nJe vous adresse ma candidature au poste de ${s.title}. Vous trouverez mon CV en pièce jointe.\n\nCordialement,\nSelim Boudagga`
+            : `Hello${s.kit.toName ? " " + s.kit.toName : ""},\n\nI would like to apply for the ${s.title} position at ${s.company}. Please find my CV attached.\n\nKind regards,\nSelim Boudagga`,
+        coverLetterText: letter(lang, s.title, s.company, s.source),
+        ...s.kit,
+      })
+    : null;
+  return {
+    id: s.id,
+    title: s.title,
+    company: s.company,
+    location: s.location,
+    workMode: s.workMode,
+    score: s.score,
+    status: s.status,
+    source: s.source,
+    postedAt: iso(-s.postedDaysAgo * DAY - 3 * HOUR),
+    updatedAt: iso(-(s.updatedHoursAgo ?? 2) * HOUR),
+    salary: s.salary ?? "",
+    hasKit: !!application,
+    hasPdf: !!s.hasPdf,
+    channel: application?.channel ?? "",
+    sendAfter: application?.sendAfter ?? "",
+    lastReplyAt: application?.lastReplyAt ?? "",
+    url: `https://example.com/postings/${s.id}`,
+    description: DESCRIPTION,
+    scoreReasons: s.reasons ?? "",
+    remoteEligibility: s.remote ?? (s.workMode === "Remote" ? "Unknown" : "Tunisia"),
+    seniority: s.seniority ?? "Junior",
+    roleCategory: "Full-Stack",
+    language: lang,
+    applyMethod: application?.channel === "email" ? "email" : "form",
+    hrEmail: application?.toEmail ?? "",
+    hrName: application?.toName ?? "",
+    recommendedChannel: application?.channel === "email" ? "email" : "form",
+    notes: s.notes ?? "",
+    filterReason: "",
+    application: application
+      ? {
+          ...application,
+          checks:
+            s.id === "j-sahel"
+              ? "on-site/hybrid outside the auto-send zone; posting asks for the online form"
+              : application.checks,
+        }
+      : null,
+  };
+}
+
+const db: Map<string, JobDetail> = new Map(seeds.map((s) => [s.id, build(s)]));
+let dryRun = true;
+
+function card(j: JobDetail): JobCard {
+  return {
+    id: j.id,
+    title: j.title,
+    company: j.company,
+    location: j.location,
+    workMode: j.workMode,
+    score: j.score,
+    status: j.status,
+    source: j.source,
+    postedAt: j.postedAt,
+    updatedAt: j.updatedAt,
+    salary: j.salary,
+    hasKit: j.hasKit,
+    hasPdf: j.hasPdf,
+    channel: j.channel,
+    sendAfter: j.sendAfter,
+    lastReplyAt: j.lastReplyAt,
+  };
+}
+
+const VIEW_STATUSES: Record<JobsView, JobStatus[]> = {
+  review: ["Review"],
+  queued: ["Queued"],
+  applied: ["Sent", "Followed-up", "Replied", "Interview", "Offer"],
+  archive: ["Rejected", "Closed"],
+  explore: ["New"],
+};
+
+function stats(): Stats {
+  const all = [...db.values()];
+  const count = (...st: JobStatus[]) => all.filter((j) => st.includes(j.status)).length;
+  return {
+    counts: {
+      review: count("Review"),
+      queued: count("Queued"),
+      applied: count("Sent", "Followed-up"),
+      replied: count("Replied"),
+      interview: count("Interview"),
+      offer: count("Offer"),
+      newToday: 2,
+    },
+    dryRun,
+    lastRunAt: iso(-2 * HOUR - 14 * 60_000),
+    sources: [
+      { source: "Remotive", fetched: 48, newAfterDedupe: 6, passedFilter: 3, error: "", alert: false },
+      { source: "RemoteOK", fetched: 95, newAfterDedupe: 11, passedFilter: 4, error: "", alert: false },
+      { source: "Himalayas", fetched: 20, newAfterDedupe: 2, passedFilter: 1, error: "", alert: false },
+      { source: "We Work Remotely", fetched: 30, newAfterDedupe: 3, passedFilter: 1, error: "", alert: false },
+      { source: "JSearch", fetched: 10, newAfterDedupe: 7, passedFilter: 5, error: "", alert: false },
+      { source: "Tanitjobs", fetched: 0, newAfterDedupe: 0, passedFilter: 0, error: "HTTP 503 Service Unavailable", alert: true },
+      { source: "Keejob", fetched: 25, newAfterDedupe: 4, passedFilter: 2, error: "", alert: false },
+      { source: "Gmail alerts", fetched: 0, newAfterDedupe: 0, passedFilter: 0, error: "", alert: false },
+    ],
+  };
+}
+
+function touch(j: JobDetail, patch: Partial<JobDetail>): JobDetail {
+  const next = { ...j, ...patch, updatedAt: new Date().toISOString() };
+  db.set(j.id, next);
+  return next;
+}
+
+const json = (status: number, data: unknown = null) => ({ status, data });
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+export async function mockFetch(method: string, path: string, body?: unknown): Promise<{ status: number; data: unknown }> {
+  await sleep(250 + Math.random() * 250);
+  const url = new URL(path, "http://mock.local");
+  const p = url.pathname;
+
+  if (p === "/api/stats") return json(200, stats());
+  if (p === "/api/config" && method === "PATCH") {
+    dryRun = !!(body as { dryRun?: boolean }).dryRun;
+    return json(200, stats());
+  }
+
+  if (p === "/api/jobs" && method === "GET") {
+    const view = (url.searchParams.get("view") ?? "review") as JobsView;
+    const q = (url.searchParams.get("q") ?? "").toLowerCase();
+    const minScore = Number(url.searchParams.get("minScore") ?? 0);
+    let list = [...db.values()].filter((j) => VIEW_STATUSES[view]?.includes(j.status));
+    if (view === "explore") list = list.filter((j) => j.score !== null && j.score >= minScore);
+    if (q) list = list.filter((j) => (j.title + " " + j.company).toLowerCase().includes(q));
+    if (view === "review" || view === "explore") list.sort((a, b) => (b.score ?? 0) - (a.score ?? 0));
+    else if (view === "queued") list.sort((a, b) => a.sendAfter.localeCompare(b.sendAfter));
+    else list.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+    return json(200, { jobs: list.map(card) });
+  }
+
+  const m = p.match(/^\/api\/jobs\/([^/]+)(\/cancel)?$/);
+  if (m) {
+    const j = db.get(decodeURIComponent(m[1]));
+    if (!j) return json(404, { error: "Job not found" });
+    if (m[2]) {
+      if (j.status !== "Queued" || j.application?.sendStatus !== "Pending") return json(409, { error: "This email is no longer queued" });
+      return json(200, touch(j, { status: "Review", sendAfter: "", application: { ...j.application, sendStatus: "Cancelled", sendAfter: "" } }));
+    }
+    if (method === "GET") return json(200, j);
+    if (method === "PATCH") {
+      const { action, notes } = (body ?? {}) as { action?: string; notes?: string };
+      let next = j;
+      if (notes !== undefined) next = touch(next, { notes });
+      const now = new Date().toISOString();
+      const a = next.application;
+      switch (action) {
+        case "applied":
+          next = touch(next, {
+            status: "Sent",
+            application: a ? { ...a, sendStatus: "Sent", sentAt: now, followupDueAt: new Date(Date.now() + 7 * DAY).toISOString() } : null,
+          });
+          break;
+        case "not_interested":
+          next = touch(next, { status: "Closed", application: a ? { ...a, sendStatus: "Cancelled" } : null });
+          break;
+        case "interview":
+          next = touch(next, { status: "Interview" });
+          break;
+        case "offer":
+          next = touch(next, { status: "Offer" });
+          break;
+        case "rejected":
+          next = touch(next, { status: "Rejected" });
+          break;
+        case "reopen":
+          next = touch(next, { status: next.hasKit ? "Review" : "New" });
+          break;
+      }
+      return json(200, next);
+    }
+  }
+  return json(404, { error: "Not found" });
+}
