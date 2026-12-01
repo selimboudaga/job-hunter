@@ -7,21 +7,21 @@
 
 /*
  * JobHunter theme — light only.
- * Off-white page, translucent white surfaces, slate text, ONE accent (indigo-600).
+ * Light gray page, solid white surfaces with a 1px border, slate text, ONE accent (blue-600).
  * Status colors only where they mean something: emerald = replied/offer, amber = queued/dry run, rose = rejected/error.
  * shadcn/ui reads the variables below (bg-background, text-muted-foreground, bg-primary, border-border, ...).
  */
 :root {
   color-scheme: light;
-  --radius: 0.75rem;
+  --radius: 0.625rem;
 
-  --background: #f7f8fb;
+  --background: #f8fafc; /* slate-50 */
   --foreground: #0f172a; /* slate-900 */
   --card: #ffffff;
   --card-foreground: #0f172a;
   --popover: #ffffff;
   --popover-foreground: #0f172a;
-  --primary: #4f46e5; /* indigo-600 */
+  --primary: #2563eb; /* blue-600 */
   --primary-foreground: #ffffff;
   --secondary: #f1f5f9; /* slate-100 */
   --secondary-foreground: #0f172a;
@@ -32,25 +32,25 @@
   --destructive: #e11d48; /* rose-600 */
   --border: #e2e8f0; /* slate-200 */
   --input: #e2e8f0;
-  --ring: #6366f1; /* indigo-500 */
+  --ring: #3b82f6; /* blue-500 */
 
   /* Charts (validated with the dataviz validator, light surface #fff). */
-  --chart-1: #4f46e5; /* accent series */
+  --chart-1: #2563eb; /* accent series */
   --chart-2: #cbd5e1; /* de-emphasis gray (context series) */
   --chart-3: #94a3b8; /* below-threshold gray */
   --chart-4: #059669; /* auto-send band (emerald-600) */
-  --chart-5: #6366f1;
+  --chart-5: #3b82f6;
   --chart-grid: #eef0f4;
   --chart-axis: #cbd5e1;
 
-  --sidebar: rgb(255 255 255 / 0.62);
+  --sidebar: #ffffff;
   --sidebar-foreground: #334155; /* slate-700 */
-  --sidebar-primary: #4f46e5;
+  --sidebar-primary: #2563eb;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: rgb(241 245 249 / 0.9);
+  --sidebar-accent: #f1f5f9;
   --sidebar-accent-foreground: #0f172a;
-  --sidebar-border: rgb(226 232 240 / 0.7);
-  --sidebar-ring: #6366f1;
+  --sidebar-border: #e2e8f0;
+  --sidebar-ring: #3b82f6;
 
   --tabbar-h: 4rem;
 }
@@ -101,16 +101,12 @@
   --radius-4xl: calc(var(--radius) + 16px);
 }
 
-/* Translucent white surface: cards, panels, lists. */
+/* Solid white surface: cards, panels, lists. */
 @utility surface {
-  border-radius: var(--radius-2xl);
-  border: 1px solid rgb(226 232 240 / 0.7);
-  background-color: rgb(255 255 255 / 0.78);
-  -webkit-backdrop-filter: blur(20px);
-  backdrop-filter: blur(20px);
-  box-shadow:
-    0 1px 2px rgb(15 23 42 / 0.03),
-    0 10px 30px -18px rgb(15 23 42 / 0.12);
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--border);
+  background-color: var(--card);
+  box-shadow: 0 1px 2px rgb(15 23 42 / 0.04);
 }
 
 @utility pb-safe {

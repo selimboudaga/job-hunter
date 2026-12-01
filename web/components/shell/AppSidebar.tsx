@@ -37,7 +37,7 @@ const COLLAPSE_SCRIPT = `(function(){try{if(/(?:^|; )${SIDEBAR_COOKIE_NAME}=fals
 export function LogoMark({ className = "size-8" }: { className?: string }) {
   return (
     <span
-      className={`flex shrink-0 items-center justify-center rounded-lg bg-linear-to-br from-indigo-500 to-violet-500 text-white shadow-sm shadow-indigo-500/30 ${className}`}
+      className={`flex shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground ${className}`}
     >
       <BriefcaseBusiness className="size-4" aria-hidden />
     </span>
@@ -55,13 +55,13 @@ function NavLink({ item, active }: { item: NavItem; active: boolean }) {
         asChild
         isActive={active}
         tooltip={n ? `${item.label} (${n})` : item.label}
-        className="h-9 rounded-lg px-2.5 text-[13.5px] font-medium text-slate-600 hover:bg-slate-900/[0.04] hover:text-slate-900 data-active:bg-white data-active:text-slate-900 data-active:shadow-[0_1px_2px_rgb(15_23_42/0.06)] data-active:ring-1 data-active:ring-slate-200/80 [&>svg]:text-slate-400 data-active:[&>svg]:text-indigo-600"
+        className="h-9 rounded-lg px-2.5 text-[13.5px] font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 data-active:bg-slate-100 data-active:text-slate-900 [&>svg]:text-slate-400 data-active:[&>svg]:text-blue-600"
       >
         <Link href={item.href} aria-current={active ? "page" : undefined} onClick={() => isMobile && setOpenMobile(false)}>
           <item.Icon aria-hidden />
           <span>{item.label}</span>
           {highlight && (
-            <span aria-hidden className="absolute top-1 right-1 hidden size-1.5 rounded-full bg-indigo-600 group-data-[collapsible=icon]:block" />
+            <span aria-hidden className="absolute top-1 right-1 hidden size-1.5 rounded-full bg-blue-600 group-data-[collapsible=icon]:block" />
           )}
         </Link>
       </SidebarMenuButton>
@@ -69,7 +69,7 @@ function NavLink({ item, active }: { item: NavItem; active: boolean }) {
         <SidebarMenuBadge
           className={
             highlight
-              ? "top-2! rounded-full bg-indigo-600 px-1.5 text-[11px] font-semibold text-white peer-data-active/menu-button:text-white"
+              ? "top-2! rounded-full bg-blue-600 px-1.5 text-[11px] font-semibold text-white peer-data-active/menu-button:text-white"
               : "top-2! text-[12px] text-slate-500"
           }
         >
@@ -114,7 +114,7 @@ function LastRun() {
   if (!stats || !now) return null;
   const alerts = stats.sources.filter((s) => s.alert || s.error).length;
   return (
-    <div className="mx-1 rounded-xl border border-slate-200/70 bg-white/60 px-3 py-2.5 text-xs group-data-[collapsible=icon]:hidden">
+    <div className="mx-1 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs group-data-[collapsible=icon]:hidden">
       <p className="flex items-center gap-2 font-medium text-slate-700">
         <span className={`size-1.5 rounded-full ${alerts ? "bg-rose-500" : "bg-emerald-500"}`} aria-hidden />
         {stats.lastRunAt ? `Last run ${timeAgo(stats.lastRunAt, now)}` : "No run yet"}
@@ -129,7 +129,7 @@ function LastRun() {
 export function AppSidebar() {
   return (
     <>
-      <Sidebar collapsible="icon" className="border-sidebar-border! backdrop-blur-xl">
+      <Sidebar collapsible="icon" className="border-sidebar-border!">
         <SidebarHeader className="px-3 pt-4 pb-2">
           <Link
             href="/"

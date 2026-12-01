@@ -62,10 +62,10 @@ export function InsightsScreen() {
   } else if (!i) {
     body = (
       <div className="space-y-6" aria-label="Loading">
-        <Skeleton className="h-24 rounded-2xl bg-white/60" />
+        <Skeleton className="h-24 rounded-xl bg-white" />
         <div className="grid gap-6 lg:grid-cols-2">
-          <Skeleton className="h-96 rounded-2xl bg-white/60" />
-          <Skeleton className="h-96 rounded-2xl bg-white/60" />
+          <Skeleton className="h-96 rounded-xl bg-white" />
+          <Skeleton className="h-96 rounded-xl bg-white" />
         </div>
       </div>
     );

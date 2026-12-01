@@ -52,7 +52,7 @@ function HeaderSearch() {
           onChange={(e) => setQ(e.target.value)}
           placeholder="Search jobs…"
           aria-label="Search jobs by title or company"
-          className="h-8 w-56 rounded-lg border border-slate-200/80 bg-white/70 pr-3 pl-8 text-sm text-slate-900 shadow-xs transition-[width,box-shadow] outline-none placeholder:text-slate-400 focus:w-72 focus:border-indigo-300 focus:ring-3 focus:ring-indigo-500/15"
+          className="h-8 w-56 rounded-lg border border-slate-200 bg-white pr-3 pl-8 text-sm text-slate-900 shadow-xs transition-[width,box-shadow] outline-none placeholder:text-slate-400 focus:w-72 focus:border-blue-300 focus:ring-3 focus:ring-blue-500/15"
         />
       </form>
       <Button asChild variant="ghost" size="icon" className="text-slate-500 lg:hidden">
@@ -92,7 +92,7 @@ export function PageHeader({
   search?: boolean;
 }) {
   return (
-    <header className="pt-safe sticky top-0 z-30 border-b border-slate-200/60 bg-[#f7f8fb]/70 backdrop-blur-xl">
+    <header className="pt-safe sticky top-0 z-30 border-b border-slate-200 bg-white">
       <div className="mx-auto flex h-16 w-full max-w-screen-2xl items-center gap-2 px-4 sm:gap-3 sm:px-6 lg:px-8">
         <div className={cn("flex items-center gap-2 sm:gap-3", leading && "hidden md:flex")}>
           <Tooltip>
@@ -100,7 +100,7 @@ export function PageHeader({
               <SidebarTrigger className="-ml-1.5 size-8 text-slate-500 hover:text-slate-900" />
             </TooltipTrigger>
             <TooltipContent className="hidden md:block">
-              Toggle sidebar <kbd className="ml-1 rounded bg-white/15 px-1 font-sans text-[11px]">Ctrl B</kbd>
+              Toggle sidebar <kbd className="ml-1 rounded bg-white px-1 font-sans text-[11px]">Ctrl B</kbd>
             </TooltipContent>
           </Tooltip>
           <Separator orientation="vertical" className="mr-1 h-5! bg-slate-200" />

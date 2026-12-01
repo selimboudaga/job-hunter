@@ -1,7 +1,7 @@
 /** Tooltip box for charts: heading, then rows where the value leads (bold) and the series name follows, keyed by a short line. */
 export function ChartTip({ heading, rows }: { heading: string; rows: { label: string; value: string; color?: string }[] }) {
   return (
-    <div className="min-w-40 rounded-xl border border-slate-200/80 bg-white/95 px-3 py-2.5 text-xs shadow-lg shadow-slate-900/5 backdrop-blur">
+    <div className="min-w-40 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs shadow-lg shadow-slate-900/5">
       <p className="mb-1.5 font-medium text-slate-500">{heading}</p>
       <div className="space-y-1">
         {rows.map((r) => (

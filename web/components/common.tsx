@@ -40,7 +40,7 @@ export function PanelHeader({
 export function EmptyState({ icon, title, text, children }: { icon: React.ReactNode; title: string; text?: string; children?: React.ReactNode }) {
   return (
     <div className="flex flex-col items-center px-6 py-14 text-center">
-      <span className="mb-4 flex size-11 items-center justify-center rounded-xl border border-slate-200/80 bg-white text-slate-400 shadow-xs [&>svg]:size-5">
+      <span className="mb-4 flex size-11 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-400 shadow-xs [&>svg]:size-5">
         {icon}
       </span>
       <p className="text-sm font-semibold text-slate-900">{title}</p>
@@ -68,7 +68,7 @@ export function ErrorState({ message, onRetry }: { message: string; onRetry?: ()
   );
 }
 
-/** Score in a small pill: ≥70 (auto-send) emerald, ≥50 (review) indigo, below slate. */
+/** Score in a small pill: ≥70 (auto-send) emerald, ≥50 (review) blue, below slate. */
 export function ScorePill({ score, size = "sm", className }: { score: number | null; size?: "sm" | "lg"; className?: string }) {
   const band = scoreBand(score);
   return (
@@ -78,7 +78,7 @@ export function ScorePill({ score, size = "sm", className }: { score: number | n
         "inline-flex shrink-0 items-center justify-center rounded-full font-semibold tabular-nums ring-1 ring-inset",
         size === "sm" ? "h-6 min-w-9 px-2 text-xs" : "h-8 min-w-11 px-2.5 text-sm",
         band === "good" && "bg-emerald-50 text-emerald-700 ring-emerald-600/15",
-        band === "mid" && "bg-indigo-50 text-indigo-700 ring-indigo-600/15",
+        band === "mid" && "bg-blue-50 text-blue-700 ring-blue-600/15",
         band === "low" && "bg-slate-100 text-slate-600 ring-slate-500/10",
         band === "none" && "bg-slate-50 text-slate-400 ring-slate-300/40",
         className,
@@ -137,12 +137,12 @@ export function ListSkeleton({ rows = 5 }: { rows?: number }) {
     <div aria-label="Loading" className="divide-y divide-slate-100">
       {Array.from({ length: rows }, (_, i) => (
         <div key={i} className="flex items-center gap-4 px-5 py-4">
-          <Skeleton className="h-6 w-9 rounded-full bg-slate-200/60" />
+          <Skeleton className="h-6 w-9 rounded-full bg-slate-200" />
           <div className="flex-1 space-y-2">
-            <Skeleton className="h-4 w-2/5 bg-slate-200/60" />
-            <Skeleton className="h-3 w-1/4 bg-slate-200/50" />
+            <Skeleton className="h-4 w-2/5 bg-slate-200" />
+            <Skeleton className="h-3 w-1/4 bg-slate-200" />
           </div>
-          <Skeleton className="hidden h-3 w-24 bg-slate-200/50 sm:block" />
+          <Skeleton className="hidden h-3 w-24 bg-slate-200 sm:block" />
         </div>
       ))}
     </div>

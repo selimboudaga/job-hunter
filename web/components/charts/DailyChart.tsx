@@ -7,25 +7,27 @@ import { ChartContainer, ChartTooltip, type ChartConfig } from "@/components/ui/
 import { ChartCard, LegendItem } from "./ChartCard";
 import { AXIS_TICK, ChartTip, GRID_STROKE, tipRow } from "./ChartTip";
 
-// Emphasis form: kits are the point (accent), the rest of the collected jobs is context (de-emphasis gray).
-const KITS = "#4f46e5";
+// Kits (accent) on top of the other jobs that passed the filter (gray). Raw collected counts are left out of the bars:
+// thousands of off-target postings (day 1: 2,807) would flatten everything else; the total is in the subtitle.
+const KITS = "#2563eb";
 const REST = "#cbd5e1";
 
 const config = {
   kits: { label: "Apply kits", color: KITS },
-  rest: { label: "Other collected", color: REST },
+  rest: { label: "Passed filter", color: REST },
 } satisfies ChartConfig;
 
 type Row = Insights["daily"][number] & { rest: number; label: string };
 
-/** Jobs collected per day (last 30 days), with the ones that became apply kits highlighted. */
+/** Jobs per day (last 30 days): passed the filter, with the ones that became apply kits highlighted. */
 export function DailyChart({ daily, className }: { daily: Insights["daily"]; className?: string }) {
-  const data: Row[] = daily.map((d) => ({ ...d, rest: Math.max(0, d.collected - d.kits), label: formatDay(d.date) }));
+  const data: Row[] = daily.map((d) => ({ ...d, rest: Math.max(0, d.passed - d.kits), label: formatDay(d.date) }));
   const collected = daily.reduce((a, d) => a + d.collected, 0);
+  const passed = daily.reduce((a, d) => a + d.passed, 0);
   const kits = daily.reduce((a, d) => a + d.kits, 0);
   const last7 = daily.slice(-7).reduce((a, d) => a + d.kits, 0);
   const takeaway = collected
-    ? `${num(collected)} jobs collected in 30 days; ${num(kits)} became apply kits (${last7} in the last 7 days).`
+    ? `${num(collected)} collected in 30 days, ${num(passed)} passed the filter, ${num(kits)} became apply kits (${last7} in the last 7 days).`
     : "No jobs collected in the last 30 days.";
 
   return (
@@ -36,7 +38,7 @@ export function DailyChart({ daily, className }: { daily: Insights["daily"]; cla
       legend={
         <>
           <LegendItem color={KITS} label="Apply kits" />
-          <LegendItem color={REST} label="Other collected" />
+          <LegendItem color={REST} label="Passed filter" />
         </>
       }
       table={{
@@ -45,10 +47,10 @@ export function DailyChart({ daily, className }: { daily: Insights["daily"]; cla
       }}
     >
       <ChartContainer config={config} className="aspect-auto h-60 w-full sm:h-64" initialDimension={{ width: 600, height: 256 }}>
-        <BarChart data={data} margin={{ top: 4, right: 4, bottom: 0, left: -12 }} barCategoryGap="22%">
+        <BarChart data={data} margin={{ top: 4, right: 4, bottom: 0, left: 0 }} barCategoryGap="22%">
           <CartesianGrid vertical={false} stroke={GRID_STROKE} />
           <XAxis dataKey="label" tickLine={false} axisLine={{ stroke: "#cbd5e1" }} tick={AXIS_TICK} interval="preserveStartEnd" minTickGap={28} tickMargin={8} />
-          <YAxis tickLine={false} axisLine={false} tick={AXIS_TICK} allowDecimals={false} width={44} />
+          <YAxis tickLine={false} axisLine={false} tick={AXIS_TICK} allowDecimals={false} width={40} />
           <ChartTooltip
             cursor={{ fill: "rgb(148 163 184 / 0.12)" }}
             content={({ active, payload }) => {

@@ -7,9 +7,9 @@ import { ChartContainer, ChartTooltip, type ChartConfig } from "@/components/ui/
 import { ChartCard, LegendItem } from "./ChartCard";
 import { AXIS_TICK, ChartTip, GRID_STROKE, tipRow } from "./ChartTip";
 
-// Bands match the score pills: below review (gray), review band (indigo), auto-send (emerald). Validated set.
+// Bands match the score pills: below review (gray), review band (blue), auto-send (emerald). Validated set.
 const LOW = "#94a3b8";
-const MID = "#4f46e5";
+const MID = "#2563eb";
 const HIGH = "#059669";
 
 const config = { count: { label: "Jobs" } } satisfies ChartConfig;
@@ -48,7 +48,7 @@ export function ScoreHistogram({ insights, className }: { insights: Insights; cl
       }}
     >
       <ChartContainer config={config} className="aspect-auto h-60 w-full sm:h-64" initialDimension={{ width: 600, height: 256 }}>
-        <BarChart data={data} margin={{ top: 22, right: 8, bottom: 0, left: -12 }} barCategoryGap="18%">
+        <BarChart data={data} margin={{ top: 22, right: 8, bottom: 0, left: 0 }} barCategoryGap="18%">
           <CartesianGrid vertical={false} stroke={GRID_STROKE} />
           <XAxis
             dataKey="mid"
@@ -60,7 +60,7 @@ export function ScoreHistogram({ insights, className }: { insights: Insights; cl
             tick={AXIS_TICK}
             tickMargin={8}
           />
-          <YAxis tickLine={false} axisLine={false} tick={AXIS_TICK} allowDecimals={false} width={44} />
+          <YAxis tickLine={false} axisLine={false} tick={AXIS_TICK} allowDecimals={false} width={40} />
           <ChartTooltip
             cursor={{ fill: "rgb(148 163 184 / 0.12)" }}
             content={({ active, payload }) => {

@@ -30,7 +30,7 @@ const COL = {
       <div className="min-w-0">
         <Link
           href={`/jobs/${encodeURIComponent(j.id)}`}
-          className="block truncate text-sm font-medium text-slate-900 outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:ring-2 focus-visible:after:ring-indigo-500/40"
+          className="block truncate text-sm font-medium text-slate-900 outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:ring-2 focus-visible:after:ring-blue-500/40"
         >
           {j.title}
         </Link>
@@ -134,7 +134,7 @@ export function JobList({
       <div className="hidden lg:block" role="table" aria-label="Jobs">
         <div
           role="row"
-          className="grid items-center gap-4 border-b border-slate-200/70 px-5 py-2.5 text-xs font-medium text-slate-500"
+          className="grid items-center gap-4 border-b border-slate-200 px-5 py-2.5 text-xs font-medium text-slate-500"
           style={{ gridTemplateColumns: template }}
         >
           {cols.map((c) => (
@@ -187,7 +187,7 @@ export function JobList({
                 <div className="flex items-start gap-2">
                   <Link
                     href={`/jobs/${encodeURIComponent(j.id)}`}
-                    className="line-clamp-2 flex-1 text-[15px] leading-snug font-medium text-slate-900 outline-none after:absolute after:inset-0 focus-visible:after:ring-2 focus-visible:after:ring-indigo-500/40"
+                    className="line-clamp-2 flex-1 text-[15px] leading-snug font-medium text-slate-900 outline-none after:absolute after:inset-0 focus-visible:after:ring-2 focus-visible:after:ring-blue-500/40"
                   >
                     {j.title}
                   </Link>
@@ -234,7 +234,7 @@ export function RowAction({
           onClick={onClick}
           className={cn(
             "flex size-8 items-center justify-center rounded-lg border border-transparent text-slate-500 transition-colors hover:border-slate-200 hover:bg-white hover:text-slate-900 disabled:opacity-50 [&>svg]:size-4",
-            tone === "primary" && "hover:text-indigo-700",
+            tone === "primary" && "hover:text-blue-700",
             tone === "danger" && "hover:text-rose-600",
           )}
         >

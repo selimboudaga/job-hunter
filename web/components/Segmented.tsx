@@ -19,13 +19,13 @@ export function Segmented<T extends string>({
 }) {
   return (
     <Tabs value={value} onValueChange={(v) => onChange(v as T)} className={className}>
-      <TabsList aria-label={label} className="h-9! rounded-lg border border-slate-200/70 bg-slate-100/80 p-[3px]">
+      <TabsList aria-label={label} className="h-9! rounded-lg border border-slate-200 bg-slate-100/80 p-[3px]">
         {options.map((o) => (
           <TabsTrigger
             key={o.value}
             value={o.value}
             className={cn(
-              "h-full rounded-md px-3 text-[13px] text-slate-600 data-active:bg-white data-active:text-slate-900 data-active:shadow-[0_1px_2px_rgb(15_23_42/0.08)]",
+              "h-full rounded-md px-3 text-[13px] text-slate-600 data-active:bg-white data-active:text-slate-900 data-active:shadow-xs",
             )}
           >
             {o.label}

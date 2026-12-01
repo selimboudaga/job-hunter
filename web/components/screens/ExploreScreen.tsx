@@ -53,7 +53,7 @@ function ExploreBody({ initialQ }: { initialQ: string }) {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Search title or company"
-              className="h-10 w-full rounded-xl border border-slate-200/80 bg-white/80 pr-10 pl-9 text-base text-slate-900 shadow-xs outline-none placeholder:text-slate-400 focus:border-indigo-300 focus:ring-3 focus:ring-indigo-500/15 sm:h-9 sm:text-sm"
+              className="h-10 w-full rounded-xl border border-slate-200 bg-white pr-10 pl-9 text-base text-slate-900 shadow-xs outline-none placeholder:text-slate-400 focus:border-blue-300 focus:ring-3 focus:ring-blue-500/15 sm:h-9 sm:text-sm"
             />
             {input && (
               <button

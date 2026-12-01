@@ -61,7 +61,7 @@ export function SettingsScreen() {
             <Panel>
               <PanelHeader title="Sending" />
               <div className="px-5 pb-5">
-                <div className="flex items-start gap-4 rounded-xl border border-slate-200/70 bg-white/70 p-4">
+                <div className="flex items-start gap-4 rounded-xl border border-slate-200 bg-white p-4">
                   <div className="min-w-0 flex-1">
                     <label htmlFor="dry-run" className="text-sm font-medium text-slate-900">
                       Dry run
@@ -79,7 +79,7 @@ export function SettingsScreen() {
                       className="mt-0.5 data-checked:bg-amber-500"
                     />
                   ) : (
-                    <Skeleton className="h-5 w-9 rounded-full bg-slate-200/60" />
+                    <Skeleton className="h-5 w-9 rounded-full bg-slate-200" />
                   )}
                 </div>
                 {stats && (
@@ -108,7 +108,7 @@ export function SettingsScreen() {
                 ) : statsError ? (
                   <p className="mt-0.5 text-sm text-rose-600">Could not load stats.</p>
                 ) : (
-                  <Skeleton className="mt-1 h-5 w-40 bg-slate-200/60" />
+                  <Skeleton className="mt-1 h-5 w-40 bg-slate-200" />
                 )}
               </div>
             </Panel>

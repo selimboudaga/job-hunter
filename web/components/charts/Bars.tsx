@@ -6,9 +6,9 @@ import { cn } from "@/lib/utils";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { ChartCard } from "./ChartCard";
 
-/** Ordinal indigo ramp for the 7 funnel stages (validated: monotone lightness, light end ≥ 2:1 on white). */
-const FUNNEL_RAMP = ["#9ca9ff", "#8894ec", "#757fd5", "#626bbf", "#5057aa", "#3f4494", "#2f307f"];
-const BAR = "#6366f1";
+/** One color for every funnel stage: the length carries the information. */
+const FUNNEL_RAMP = Array<string>(7).fill("#2563eb");
+const BAR = "#2563eb";
 
 /** A bar that never vanishes: zero draws nothing, anything else at least 3px. */
 function width(value: number, max: number) {
@@ -28,7 +28,7 @@ export function FunnelBars({ funnel, compact }: { funnel: Insights["funnel"]; co
           <li key={f.stage}>
             <Tooltip>
               <TooltipTrigger asChild>
-                <div tabIndex={0} className="group rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40">
+                <div tabIndex={0} className="group rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40">
                   <div className="mb-1.5 flex items-baseline gap-2 text-[13px]">
                     <span className="min-w-0 flex-1 truncate text-slate-700">{f.stage}</span>
                     {conv && <span className="text-xs text-slate-400 tabular-nums">{conv}</span>}
@@ -77,7 +77,7 @@ export function RankedBars({ rows, total, emptyText = "No data yet." }: { rows: 
         <li key={r.label}>
           <Tooltip>
             <TooltipTrigger asChild>
-              <div tabIndex={0} className="group rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40">
+              <div tabIndex={0} className="group rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40">
                 <div className="mb-1.5 flex items-baseline gap-2 text-[13px]">
                   <span className="min-w-0 flex-1 truncate text-slate-700">{r.label}</span>
                   {sum > 0 && <span className="text-xs text-slate-400 tabular-nums">{pct(r.value / sum)}</span>}
@@ -107,7 +107,7 @@ export function SourceTable({ rows }: { rows: Insights["bySource"] }) {
     <div className="-mx-5 overflow-x-auto">
       <table className="w-full min-w-[34rem] text-sm">
         <thead>
-          <tr className="border-y border-slate-200/70 text-xs text-slate-500">
+          <tr className="border-y border-slate-200 text-xs text-slate-500">
             <th scope="col" className="py-2.5 pr-3 pl-5 text-left font-medium">
               Source
             </th>
@@ -161,7 +161,7 @@ export function Sparkline({ values, className }: { values: number[]; className?:
   return (
     <svg viewBox={`-4 0 ${w + 8} ${h}`} className={cn("h-7 w-24 overflow-visible", className)} aria-hidden>
       <path d={d} fill="none" stroke="#cbd5e1" strokeWidth={1.5} strokeLinejoin="round" strokeLinecap="round" />
-      <circle cx={lx} cy={ly} r={3} fill="#4f46e5" stroke="#fff" strokeWidth={1.5} />
+      <circle cx={lx} cy={ly} r={3} fill="#2563eb" stroke="#fff" strokeWidth={1.5} />
     </svg>
   );
 }

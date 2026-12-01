@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAppState, visibleJobs } from "../AppState";
 import { EmptyState, ErrorState, ListSkeleton, Panel, PanelHeader } from "../common";
-import { FunnelCard, Sparkline } from "../charts/Bars";
+import { FunnelCard } from "../charts/Bars";
 import { DailyChart } from "../charts/DailyChart";
 import { useLoad, useNow } from "../hooks";
 import { JobList } from "../jobs/JobList";
@@ -20,24 +20,21 @@ function Kpi({
   label,
   value,
   sub,
-  spark,
   href,
 }: {
   label: string;
   value: string | null;
   sub?: React.ReactNode;
-  spark?: number[];
   href: string;
 }) {
   return (
-    <Link href={href} className="surface group flex flex-col p-4 transition-shadow hover:shadow-[0_1px_2px_rgb(15_23_42/0.04),0_14px_34px_-18px_rgb(15_23_42/0.22)] sm:p-5">
+    <Link href={href} className="surface group flex flex-col p-4 transition-shadow hover:shadow-xs sm:p-5">
       <span className="flex items-center justify-between text-[13px] font-medium text-slate-500">
         {label}
         <ArrowRight className="size-3.5 -translate-x-1 text-slate-300 opacity-0 transition-all group-hover:translate-x-0 group-hover:opacity-100" aria-hidden />
       </span>
       <div className="mt-2 flex items-end justify-between gap-2">
-        {value === null ? <Skeleton className="h-8 w-14 bg-slate-200/60" /> : <span className="text-[28px] leading-none font-semibold tracking-tight text-slate-900">{value}</span>}
-        {spark && spark.length > 1 && <Sparkline values={spark} className="hidden sm:block" />}
+        {value === null ? <Skeleton className="h-8 w-14 bg-slate-200" /> : <span className="text-[28px] leading-none font-semibold tracking-tight text-slate-900">{value}</span>}
       </div>
       <span className="mt-2 min-h-4 truncate text-xs text-slate-500">{sub}</span>
     </Link>
@@ -80,38 +77,16 @@ export function DashboardScreen() {
             href="/review"
             value={stats ? num(stats.counts.review) : null}
             sub={stats ? (stats.counts.newToday ? `+${stats.counts.newToday} in the last 24 h` : "No new kits today") : undefined}
-            spark={i?.daily.slice(-14).map((d) => d.kits)}
           />
           <Kpi
             label="Applied"
             href="/applied"
             value={t ? num(t.applied) : null}
             sub={i ? `${sumLast(i.daily, "applied", 7)} in the last 7 days` : undefined}
-            spark={i?.daily.slice(-14).map((d) => d.applied)}
           />
           <Kpi label="Replies" href="/applied" value={t ? num(t.replied) : null} sub={t ? `${t.interviews} interview${t.interviews === 1 ? "" : "s"}, ${t.offers} offer${t.offers === 1 ? "" : "s"}` : undefined} />
           <Kpi label="Response rate" href="/insights" value={t ? (t.applied ? pct(t.responseRate) : "–") : null} sub={t ? `${num(t.replied)} of ${num(t.applied)} applications` : undefined} />
         </div>
-
-        {ins.error && !i ? (
-          <Panel>
-            <ErrorState message={ins.error} onRetry={ins.reload} />
-          </Panel>
-        ) : (
-          <div className="grid gap-5 lg:grid-cols-3 lg:gap-6">
-            {i ? (
-              <>
-                <DailyChart daily={i.daily} className="lg:col-span-2" />
-                <FunnelCard insights={i} compact />
-              </>
-            ) : (
-              <>
-                <Skeleton className="h-[22rem] rounded-2xl bg-white/60 lg:col-span-2" />
-                <Skeleton className="h-[22rem] rounded-2xl bg-white/60" />
-              </>
-            )}
-          </div>
-        )}
 
         <div className="grid items-start gap-5 lg:grid-cols-3 lg:gap-6">
           <Panel className="overflow-hidden lg:col-span-2">
@@ -119,7 +94,7 @@ export function DashboardScreen() {
               title="Top picks"
               description="Best apply kits waiting for you"
               action={
-                <Button asChild variant="ghost" size="sm" className="text-indigo-600 hover:text-indigo-700">
+                <Button asChild variant="ghost" size="sm" className="text-blue-600 hover:text-blue-700">
                   <Link href="/review">
                     View all
                     <ArrowRight />
@@ -132,13 +107,19 @@ export function DashboardScreen() {
             ) : !top ? (
               <ListSkeleton rows={4} />
             ) : top.length === 0 ? (
-              <EmptyState icon={<Inbox />} title="No kits waiting" text="New kits arrive after each run (06:00, 11:00, 15:00, 19:00)." />
+              <EmptyState icon={<Inbox />} title="No kits waiting" text="New kits arrive after each run (06:17, 11:17, 15:17, 19:17)." />
             ) : (
-              <div className="border-t border-slate-200/70 lg:border-t-0">
+              <div className="border-t border-slate-200 lg:border-t-0">
                 <JobList jobs={top} variant="compact" now={now} />
               </div>
             )}
           </Panel>
+
+          {i ? <FunnelCard insights={i} compact /> : ins.error ? <Panel><ErrorState message={ins.error} onRetry={ins.reload} /></Panel> : <Skeleton className="h-[22rem] rounded-xl bg-white" />}
+        </div>
+
+        <div className="grid items-start gap-5 lg:grid-cols-3 lg:gap-6">
+          {i ? <DailyChart daily={i.daily} className="min-w-0 lg:col-span-2" /> : <Skeleton className="h-[22rem] rounded-xl bg-white lg:col-span-2" />}
 
           <Panel className="overflow-hidden">
             <PanelHeader
@@ -150,7 +131,7 @@ export function DashboardScreen() {
                 </Button>
               }
             />
-            <SourceHealthTable sources={stats?.sources ?? null} />
+            <SourceHealthTable sources={stats?.sources ?? null} compact />
           </Panel>
         </div>
       </Page>

@@ -58,7 +58,7 @@ export function ChartCard({
       {legend && !asTable && <div className="-mt-1 flex flex-wrap gap-x-4 gap-y-1 px-5 pb-3">{legend}</div>}
       <div className="min-w-0 flex-1 px-5 pb-5">
         {asTable && table ? (
-          <div className="max-h-80 overflow-auto rounded-xl border border-slate-200/70">
+          <div className="max-h-80 overflow-auto rounded-xl border border-slate-200">
             <table className="w-full text-[13px]">
               <thead className="sticky top-0 bg-slate-50">
                 <tr>

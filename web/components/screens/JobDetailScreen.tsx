@@ -65,25 +65,25 @@ function BackButton() {
 export function JobDetailSkeleton() {
   return (
     <>
-      <PageHeader title={<Skeleton className="h-5 w-48 bg-slate-200/60" />} leading={<BackButton />} search={false} />
+      <PageHeader title={<Skeleton className="h-5 w-48 bg-slate-200" />} leading={<BackButton />} search={false} />
       <Page>
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] xl:grid-cols-[minmax(0,1fr)_24rem]" aria-label="Loading">
           <div className="space-y-6">
             <Panel className="space-y-4 p-6">
-              <Skeleton className="h-7 w-3/5 bg-slate-200/60" />
-              <Skeleton className="h-4 w-1/3 bg-slate-200/50" />
-              <Skeleton className="h-4 w-2/3 bg-slate-200/50" />
+              <Skeleton className="h-7 w-3/5 bg-slate-200" />
+              <Skeleton className="h-4 w-1/3 bg-slate-200" />
+              <Skeleton className="h-4 w-2/3 bg-slate-200" />
             </Panel>
             <Panel className="space-y-3 p-6">
-              <Skeleton className="h-4 w-full bg-slate-200/50" />
-              <Skeleton className="h-4 w-5/6 bg-slate-200/50" />
-              <Skeleton className="h-4 w-4/6 bg-slate-200/50" />
+              <Skeleton className="h-4 w-full bg-slate-200" />
+              <Skeleton className="h-4 w-5/6 bg-slate-200" />
+              <Skeleton className="h-4 w-4/6 bg-slate-200" />
             </Panel>
           </div>
           <Panel className="space-y-3 p-5">
-            <Skeleton className="h-11 w-full rounded-xl bg-slate-200/60" />
-            <Skeleton className="h-11 w-full rounded-xl bg-slate-200/50" />
-            <Skeleton className="h-24 w-full rounded-xl bg-slate-200/40" />
+            <Skeleton className="h-11 w-full rounded-xl bg-slate-200" />
+            <Skeleton className="h-11 w-full rounded-xl bg-slate-200" />
+            <Skeleton className="h-24 w-full rounded-xl bg-slate-200" />
           </Panel>
         </div>
       </Page>
@@ -104,7 +104,7 @@ function LongText({ text, lines = "max-h-72" }: { text: string; lines?: string }
         {long && !open && <div aria-hidden className="absolute inset-x-0 bottom-0 h-16 bg-linear-to-t from-white to-transparent" />}
       </div>
       {long && (
-        <button type="button" onClick={() => setOpen((v) => !v)} className="mt-2 text-[13px] font-medium text-indigo-600 hover:text-indigo-700">
+        <button type="button" onClick={() => setOpen((v) => !v)} className="mt-2 text-[13px] font-medium text-blue-600 hover:text-blue-700">
           {open ? "Show less" : "Show more"}
         </button>
       )}
@@ -186,7 +186,7 @@ function NotesEditor({ job, onSaved }: { job: JobDetail; onSaved: (j: JobDetail)
         onChange={(e) => setText(e.target.value)}
         rows={4}
         placeholder="Contact name, interview date, anything to remember…"
-        className="min-h-24 resize-y rounded-xl border-slate-200/80 bg-white/80 text-base shadow-none sm:text-sm"
+        className="min-h-24 resize-y rounded-xl border-slate-200 bg-white text-base shadow-none sm:text-sm"
       />
       {dirty && (
         <div className="flex justify-end gap-2">
@@ -246,7 +246,7 @@ function Timeline({ job, now }: { job: JobDetail; now: number }) {
   if (a?.lastReplyAt) {
     items.push(
       <TimelineItem key="reply" icon={<MessageSquare />} title="Reply received" when={formatTunis(a.lastReplyAt, now)} tone="good">
-        {a.replySnippet && <p className="mt-2 rounded-xl border border-slate-200/80 bg-slate-50/80 px-3 py-2 text-[13px] leading-relaxed text-slate-700">{a.replySnippet}</p>}
+        {a.replySnippet && <p className="mt-2 rounded-xl border border-slate-200 bg-slate-50/80 px-3 py-2 text-[13px] leading-relaxed text-slate-700">{a.replySnippet}</p>}
       </TimelineItem>,
     );
   }
@@ -330,7 +330,7 @@ export function JobDetailScreen({ id }: { id: string }) {
         <Button
           asChild
           size="xl"
-          className="w-full border-0 bg-linear-to-r from-indigo-600 to-violet-600 text-white shadow-md shadow-indigo-600/20 hover:from-indigo-600/95 hover:to-violet-600/95"
+          className="w-full border-0 bg-primary text-primary-foreground hover:bg-primary/90"
         >
           <a href={postingUrl} target="_blank" rel="noopener noreferrer">
             <ExternalLink />
@@ -399,7 +399,7 @@ export function JobDetailScreen({ id }: { id: string }) {
           {/* Apply panel (sticky on desktop) */}
           <aside className="space-y-5 lg:sticky lg:top-22 lg:col-start-2 lg:row-span-2 lg:row-start-1">
             {isQueued && a && (
-              <div className="rounded-2xl border border-amber-200/80 bg-amber-50/80 p-4 backdrop-blur">
+              <div className="rounded-xl border border-amber-200/80 bg-amber-50/80 p-4">
                 <p className="flex items-center gap-2 text-sm font-semibold text-amber-900">
                   <Clock className="size-4 text-amber-600" aria-hidden />
                   Sends in <span className="tabular-nums">{countdown(a.sendAfter || job.sendAfter, now)}</span>
@@ -528,7 +528,7 @@ export function JobDetailScreen({ id }: { id: string }) {
                   title="Job description"
                   action={
                     job.url ? (
-                      <a href={job.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-[13px] font-medium text-indigo-600 hover:text-indigo-700">
+                      <a href={job.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-[13px] font-medium text-blue-600 hover:text-blue-700">
                         Original <ExternalLink className="size-3.5" aria-hidden />
                       </a>
                     ) : undefined
@@ -562,7 +562,7 @@ export function JobDetailScreen({ id }: { id: string }) {
 
       {/* Phones: sticky primary actions in the thumb zone */}
       {showActionBar && (
-        <div className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-slate-200/70 bg-white/85 backdrop-blur-xl md:hidden">
+        <div className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white md:hidden">
           <div className="grid grid-cols-2 gap-2 px-4 py-3">{primaryButtons}</div>
         </div>
       )}

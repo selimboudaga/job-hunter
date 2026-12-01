@@ -9,13 +9,13 @@ function state(s: SourceHealthItem): { label: string; dot: string } {
   return { label: "OK", dot: "bg-emerald-500" };
 }
 
-/** Last pipeline run per source: fetched → new after dedupe → kept by the filter. */
-export function SourceHealthTable({ sources }: { sources: SourceHealthItem[] | null }) {
+/** Last pipeline run per source: fetched → new after dedupe → kept by the filter. `compact` (narrow cards): source, new, kept. */
+export function SourceHealthTable({ sources, compact }: { sources: SourceHealthItem[] | null; compact?: boolean }) {
   if (!sources) {
     return (
       <div className="space-y-3 px-5 pb-5">
         {[0, 1, 2, 3].map((i) => (
-          <Skeleton key={i} className="h-5 w-full bg-slate-200/50" />
+          <Skeleton key={i} className="h-5 w-full bg-slate-200" />
         ))}
       </div>
     );
@@ -32,14 +32,14 @@ export function SourceHealthTable({ sources }: { sources: SourceHealthItem[] | n
       )}
       <table className="w-full text-sm">
         <thead>
-          <tr className="border-y border-slate-200/70 text-xs text-slate-500">
+          <tr className="border-y border-slate-200 text-xs text-slate-500">
             <th scope="col" className="py-2.5 pr-3 pl-5 text-left font-medium">
               Source
             </th>
-            <th scope="col" className="hidden px-3 py-2.5 text-left font-medium sm:table-cell">
+            <th scope="col" className={cn("hidden px-3 py-2.5 text-left font-medium", !compact && "sm:table-cell")}>
               Status
             </th>
-            <th scope="col" className="px-3 py-2.5 text-right font-medium">
+            <th scope="col" className={cn("px-3 py-2.5 text-right font-medium", compact && "hidden")}>
               Fetched
             </th>
             <th scope="col" className="px-3 py-2.5 text-right font-medium">
@@ -62,10 +62,10 @@ export function SourceHealthTable({ sources }: { sources: SourceHealthItem[] | n
                     <span className="font-medium text-slate-900">{s.source}</span>
                   </div>
                   {s.error && <p className="mt-0.5 pl-3.5 text-xs break-words text-rose-600">{s.error}</p>}
-                  <p className={cn("mt-0.5 pl-3.5 text-xs sm:hidden", bad ? "text-rose-600" : "text-slate-500")}>{!s.error && st.label}</p>
+                  <p className={cn("mt-0.5 pl-3.5 text-xs", !compact && "sm:hidden", bad ? "text-rose-600" : "text-slate-500")}>{!s.error && st.label}</p>
                 </td>
-                <td className={cn("hidden px-3 py-3 text-[13px] sm:table-cell", bad ? "text-rose-600" : "text-slate-500")}>{st.label}</td>
-                <td className="px-3 py-3 text-right text-slate-700 tabular-nums">{s.fetched}</td>
+                <td className={cn("hidden px-3 py-3 text-[13px]", !compact && "sm:table-cell", bad ? "text-rose-600" : "text-slate-500")}>{st.label}</td>
+                <td className={cn("px-3 py-3 text-right text-slate-700 tabular-nums", compact && "hidden")}>{s.fetched}</td>
                 <td className="px-3 py-3 text-right text-slate-700 tabular-nums">{s.newAfterDedupe}</td>
                 <td className="py-3 pr-5 pl-3 text-right font-medium text-slate-900 tabular-nums">{s.passedFilter}</td>
               </tr>
