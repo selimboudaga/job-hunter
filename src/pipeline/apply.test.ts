@@ -218,8 +218,8 @@ const result = (res: Awaited<ReturnType<typeof runApply>>, id: string) => {
 test('runApply selects New jobs with score >= review_threshold and no application, best score first, limited', async () => {
   const f = seed(
     [
-      emailJob('low', { score: 54 }),
-      emailJob('edge', { score: 55 }),
+      emailJob('low', { score: 49 }),
+      emailJob('edge', { score: 50 }),
       emailJob('top', { score: 95 }),
       emailJob('mid', { score: 70 }),
       emailJob('unscored', { score: '' }),
