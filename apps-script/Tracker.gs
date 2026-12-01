@@ -394,6 +394,7 @@ function trackerSentToday_(rows, now) {
   var isToday = function (iso) { var d = parseIso_(iso); return !!d && toTunisIso_(d).slice(0, 10) === today; };
   var n = 0;
   rows.forEach(function (a) {
+    if (String(a.channel).trim() !== 'email') return; // manual applications don't use the bot's budget
     var st = String(a.send_status).trim();
     if ((st === 'Sent' || st === 'DryRun') && isToday(a.sent_at)) n++;
     if (isToday(a.followed_up_at)) n++;

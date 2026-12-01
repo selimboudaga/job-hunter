@@ -340,10 +340,14 @@ function senderUpsertContact_(app, ctx, whenIso) {
 // Checks
 // ============================================================================================
 
-/** Emails counted against daily_cap today (Tunis date): Sent/DryRun sent today + follow-ups sent today. */
+/**
+ * Emails counted against daily_cap today (Tunis date): Sent/DryRun sent today + follow-ups sent today.
+ * Only rows the bot emails (channel = email): applications Selim marks "Applied" himself don't use the budget.
+ */
 function senderCountToday_(apps, today) {
   var n = 0;
   apps.forEach(function (a) {
+    if (senderStr_(a.channel) !== 'email') return;
     var status = senderStr_(a.send_status);
     var sent = parseIso_(senderStr_(a.sent_at));
     if ((status === 'Sent' || status === 'DryRun') && sent && senderTunisDate_(sent) === today) n++;
