@@ -59,6 +59,7 @@ Every run logs per-source counts to `source_health`; alert if a source returns 0
 - `cover_letter.html`: A4 design, pastel header with light spiral pattern (inline vector SVG from `scripts/make_pattern.py`),
   fonts bundled in `templates/fonts/`. Render with Puppeteer (`printBackground: true`, A4).
 - `cover_letter.{en,fr}.md`, `email.{en,fr}.md`: fixed formal text. Style: formal, concise, polite, straight to the point.
+- `followup.{en,fr}.md`: the single follow-up sent in the same thread after 7 days without reply (approved by Selim 2026-12-01).
 - `proof_bank.json`: 7 approved one-sentence proofs (EN/FR). The AI only PICKS ids, never writes claims.
   proof_1 = type internship_final, proof_2 = type other.
 - AI fills only: `fit_focus` (4–12 word noun phrase), `proof_1_id`, `proof_2_id`, `greeting`, `salutation` (FR).

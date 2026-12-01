@@ -25,7 +25,10 @@ var PROP_UPLOAD_FOLDER_ID = 'UPLOAD_FOLDER_ID';
 
 /** Actions accepted by doPost. Body: { token, action?, ... }; action defaults to 'uploadPdf'. */
 var WEB_ACTIONS = {
-  uploadPdf: uploadPdfAction_,
+  uploadPdf: function (b) { return uploadPdfAction_(b); },
+  // Job-alert emails (Gmail label jobs/raw), implemented in Alerts.gs, called by the pipeline's GmailAlert collector
+  listAlerts: function (b) { return listAlertsAction_(b); },
+  ackAlerts: function (b) { return ackAlertsAction_(b); },
 };
 
 /** Errors whose message is safe to return to the caller (validation, auth). */
@@ -160,7 +163,35 @@ function sanitizeFileName_(name) {
 }
 
 // ============================================================================================
-// 3. Manual helpers (run from the Apps Script editor)
+// 3. Triggers (CONTRACT: Sender.gs defines sendQueued(), Tracker.gs trackApplications(), Digest.gs sendDigest())
+// ============================================================================================
+
+/** Run ONCE from the editor (and again after changing digest_hour): installs the two time-driven triggers. */
+function setupTriggers() {
+  ScriptApp.getProjectTriggers().forEach(function (t) {
+    if (['every30Minutes', 'dailyDigest'].indexOf(t.getHandlerFunction()) >= 0) ScriptApp.deleteTrigger(t);
+  });
+  ScriptApp.newTrigger('every30Minutes').timeBased().everyMinutes(30).create();
+  var hour = getConfig_().number('digest_hour', 20);
+  ScriptApp.newTrigger('dailyDigest').timeBased().atHour(hour).nearMinute(0).everyDays(1).inTimezone('Africa/Tunis').create();
+  Logger.log('Triggers installed: every30Minutes (send + track), dailyDigest at ' + hour + ':00 Tunis time.');
+}
+
+/** Every 30 min: send due emails, then track replies / follow-ups / closing. Never overlaps itself. */
+function every30Minutes() {
+  withLock_(function () {
+    sendQueued();
+    trackApplications();
+  });
+}
+
+/** Every day at digest_hour: summary email to Selim. */
+function dailyDigest() {
+  sendDigest();
+}
+
+// ============================================================================================
+// 4. Manual helpers (run from the Apps Script editor)
 // ============================================================================================
 
 /** Run ONCE: creates UPLOAD_TOKEN and logs it once. Copy it to GitHub secret APPS_SCRIPT_TOKEN and .env. */

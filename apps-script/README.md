@@ -1,37 +1,44 @@
-# Apps Script web app (PDF upload to Drive)
+# JobHunter – Apps Script (bound to the JobHunter Sheet)
 
-GitHub Actions POSTs each cover-letter PDF here; the script runs as you and saves it in
-Drive folder **JobHunter – Cover letters** (created on first upload). No Drive API, no service account.
+Runs as Selim. Files (all share one global scope):
 
-## Deploy (once)
+| File | What it does |
+|---|---|
+| `Code.gs` | Web app router (`doPost`/`doGet`, token-protected), PDF upload to Drive, triggers, token helpers |
+| `Sheet.gs` | Shared helpers: read/write tabs by column name, rows by id, config reader |
+| `Sender.gs` | `sendQueued()`: sends due application emails from Gmail with the CV (+ cover letter) attached |
+| `Tracker.gs` | `trackApplications()`: replies, bounces, 1 follow-up after 7 days, Closed after 14 |
+| `Digest.gs` | `sendDigest()`: daily summary email at 20:00 Tunis time |
+| `Alerts.gs` | `listAlerts` / `ackAlerts` web actions: job-alert emails (label `jobs/raw`) for the pipeline |
+| `appsscript.json` | Manifest: scopes, Gmail advanced service, web app settings |
 
-1. Open the JobHunter Google Sheet → **Extensions → Apps Script**.
-2. **Project Settings** (gear) → tick **Show "appsscript.json" manifest file in editor**.
-3. **Editor** → replace `Code.gs` with `apps-script/Code.gs`, and `appsscript.json` with `apps-script/appsscript.json` → **Save**.
-4. Select function **`setupUploadToken`** → **Run** → authorize (Advanced → Go to project → Allow).
-   Copy the logged `APPS_SCRIPT_TOKEN=…` line (shown only once).
-5. Select **`testUpload`** → **Run** → the log shows a Drive URL (a test PDF in "JobHunter – Cover letters").
-6. **Deploy → New deployment** → type **Web app** → Execute as: **Me** · Who has access: **Anyone** → **Deploy**.
-   Copy the **Web app URL** (ends with `/exec`).
-7. Check it: open the URL in a browser → `{"ok":true,"service":"jobhunter"}`.
-8. GitHub repo → **Settings → Secrets and variables → Actions** → add:
-   - `APPS_SCRIPT_URL` = the `/exec` URL
-   - `APPS_SCRIPT_TOKEN` = the token from step 4
-9. Add the same two lines to your local `.env`:
-   ```
-   APPS_SCRIPT_URL=https://script.google.com/macros/s/…/exec
-   APPS_SCRIPT_TOKEN=…
-   ```
+Safeguards: `dry_run` (config) TRUE = nothing is ever emailed; `daily_cap` (8/day incl. follow-ups); business hours in
+the company's time zone; 1 application per company per `company_cooldown_days`; a job changed away from `Queued`
+in the Sheet/UI is never sent.
 
-## After editing Code.gs
+## First install (upload endpoint)
+1. Sheet → Extensions → Apps Script → Project Settings → tick "Show appsscript.json manifest file in editor".
+2. Paste `Code.gs` and `appsscript.json` → Save.
+3. Run `setupUploadToken` → authorize → copy the logged `APPS_SCRIPT_TOKEN=…` (shown once).
+4. Run `testUpload` → a Drive link is logged.
+5. Deploy → New deployment → Web app, Execute as **Me**, Access **Anyone** → copy the `/exec` URL.
+6. GitHub secrets + `.env`: `APPS_SCRIPT_URL`, `APPS_SCRIPT_TOKEN`.
 
-**Deploy → Manage deployments** → edit (pencil) → Version: **New version** → **Deploy**.
-The `/exec` URL stays the same; without this step it keeps serving the old code.
+## Step 5 install (sender, tracker, digest, alerts)
+1. Replace `Code.gs` and `appsscript.json`; add the files `Sheet.gs`, `Sender.gs`, `Tracker.gs`, `Digest.gs`, `Alerts.gs`
+   (＋ next to "Files" → Script; name them exactly, without ".gs") → Save.
+2. Run `testSendToSelf` → authorize the new permissions (Gmail, Sheet, triggers) → you receive one email with your CVs attached.
+3. Run `setupAlertLabels` → labels `jobs/raw` and `jobs/processed` appear in Gmail.
+4. Run `setupTriggers` → every 30 min (send + track) and daily digest at `digest_hour`.
+5. Run `previewDigest` → the log shows today's digest (nothing is sent).
+6. Deploy → **Manage deployments** → edit (pencil) → Version: **New version** → Deploy (the `/exec` URL stays the same).
+   Needed after ANY code change, otherwise the web app keeps the old code.
 
-## Notes
+## Gmail filter for job alerts
+Gmail → search bar options → From:
+`jobalerts-noreply@linkedin.com OR alert@indeed.com OR jobalert.indeed.com OR tanitjobs.com OR keejob.com OR glassdoor.com`
+→ Create filter → Apply the label `jobs/raw` (optionally Skip the Inbox) → tick "Also apply filter to matching conversations".
+Do not add `jobs-noreply@linkedin.com`: it also sends "application viewed" emails.
 
-- "Anyone" access is required for a server-to-server POST; every request is checked against the token
-  (Script Property `UPLOAD_TOKEN`). Lost or leaked token: run `rotateUploadToken`, update both secrets.
-- Scope `https://www.googleapis.com/auth/drive`: DriveApp needs the full Drive scope (the narrower `drive.file`
-  is not enough for DriveApp, nor for reading the CV PDFs you upload yourself, which the sender will attach).
-- Limits: PDF only, < 5 MB.
+After a few alerts arrived: run `debugSaveAlertSamples` (saves 3 real alert emails as .html in the Drive folder) so the
+parsers can be checked against real emails.
