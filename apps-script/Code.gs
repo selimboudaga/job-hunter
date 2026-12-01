@@ -181,11 +181,35 @@ function rotateUploadToken() {
   Logger.log('Copy this line into the GitHub secret APPS_SCRIPT_TOKEN and your local .env. It will not be shown again.');
 }
 
-/** Confirms Drive access: saves a tiny PDF in the upload folder and logs its URL. */
+/**
+ * Confirms Drive access: saves a tiny hand-written PDF in the upload folder and logs its URL.
+ * (No text -> PDF conversion: Apps Script cannot convert text/plain to PDF.)
+ */
 function testUpload() {
-  var pdf = Utilities.newBlob('JobHunter test upload ' + new Date().toISOString(), 'text/plain', 'test.txt')
-    .getAs('application/pdf')
-    .setName('JobHunter test upload.pdf');
-  var file = savePdf_(pdf);
+  var file = savePdf_(Utilities.newBlob(minimalPdf_('JobHunter test upload ' + new Date().toISOString()), 'application/pdf', 'JobHunter test upload.pdf'));
   Logger.log('OK: ' + file.getName() + ' (' + file.getSize() + ' bytes) -> ' + file.getUrl());
+}
+
+/** A valid one-page PDF showing one line of ASCII text (with a correct xref table). */
+function minimalPdf_(text) {
+  var safe = String(text).replace(/[^\x20-\x7e]/g, '?').replace(/([\\()])/g, '\\$1');
+  var stream = 'BT /F1 14 Tf 40 120 Td (' + safe + ') Tj ET';
+  var objects = [
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 200] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>',
+    '<< /Length ' + stream.length + ' >>\nstream\n' + stream + '\nendstream',
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+  ];
+  var pdf = '%PDF-1.4\n';
+  var offsets = [];
+  for (var i = 0; i < objects.length; i++) {
+    offsets.push(pdf.length);
+    pdf += (i + 1) + ' 0 obj\n' + objects[i] + '\nendobj\n';
+  }
+  var xref = pdf.length;
+  pdf += 'xref\n0 ' + (objects.length + 1) + '\n0000000000 65535 f \n';
+  for (var j = 0; j < offsets.length; j++) pdf += ('0000000000' + offsets[j]).slice(-10) + ' 00000 n \n';
+  pdf += 'trailer\n<< /Size ' + (objects.length + 1) + ' /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF\n';
+  return pdf;
 }
