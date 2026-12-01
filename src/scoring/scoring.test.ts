@@ -4,7 +4,16 @@ import { LLMRateLimitError, LLMUnavailableError, type CompleteJson, type Complet
 import { scoreBatch } from './batch.js';
 import { buildSystemPrompt, buildUserPrompt, RESPONSE_SCHEMA } from './prompt.js';
 import { BATCH_SIZE, DESCRIPTION_CHARS, type JobForScoring } from './types.js';
-import { findBannedPhrase, proofBank, validateItem } from './validate.js';
+import { findBannedPhrase, fitFocusWrongLanguage, proofBank, validateItem } from './validate.js';
+
+test('fit_focus language guard', () => {
+  // the real case: English phrase returned for a French letter
+  assert.equal(fitFocusWrongLanguage('the development and maintenance of business applications with SQL databases', 'fr'), true);
+  assert.equal(fitFocusWrongLanguage("le développement et la maintenance d'applications métier avec des bases SQL", 'fr'), false);
+  assert.equal(fitFocusWrongLanguage("le développement d'applications d'IA reposant sur des LLM", 'en'), true);
+  assert.equal(fitFocusWrongLanguage('backend services built with NestJS and TypeScript', 'en'), false);
+  assert.equal(fitFocusWrongLanguage('NestJS TypeScript backend APIs', 'fr'), false); // no function words: not judged
+});
 
 const llm: CompleteJsonOptions = { order: ['claude', 'gemini'], models: { claude: 'claude-haiku-5-5', gemini: 'gemini-2.5-flash' } };
 
@@ -136,7 +145,7 @@ test('missing or NaN score -> failed', async () => {
 });
 
 test('invented hr_email is removed and apply_method downgraded', async () => {
-  const { res, warnings } = await run({ jobs: [goodEn, { ...goodEn, id: 'job-1', language: 'fr', hr_email: 'jobs@acme.com', apply_method: 'email' }] });
+  const { res, warnings } = await run({ jobs: [goodEn, { ...goodEn, id: 'job-1', language: 'fr', fit_focus: 'le développement de services backend en TypeScript', hr_email: 'jobs@acme.com', apply_method: 'email' }] });
   const s = res.scores.find((x) => x.id === 'job-1')!;
   assert.equal(s.hr_email, '');
   assert.equal(s.apply_method, 'portal');

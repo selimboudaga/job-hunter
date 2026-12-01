@@ -114,6 +114,16 @@ function salutationFor(greeting: string): string {
 
 export type ValidateResult = { ok: true; score: JobScore; warnings: string[] } | { ok: false; reason: string };
 
+const EN_FUNCTION_WORDS = /\b(the|and|of|with|for|to|in|on|building|development)\b/i;
+const FR_FUNCTION_WORDS = /\b(le|la|les|des|du|de|d'|et|avec|pour|sur|au|aux|d[ée]veloppement)\b/i;
+
+/** True when a short phrase is clearly in the other language (has its function words and none of the expected ones). */
+export function fitFocusWrongLanguage(phrase: string, language: 'en' | 'fr'): boolean {
+  const en = EN_FUNCTION_WORDS.test(phrase);
+  const fr = FR_FUNCTION_WORDS.test(phrase.replace(/’/g, "'"));
+  return language === 'fr' ? en && !fr : fr && !en;
+}
+
 export function validateItem(raw: unknown, job: JobForScoring): ValidateResult {
   if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return { ok: false, reason: 'reply item is not an object' };
   const r = raw as Record<string, unknown>;
@@ -199,6 +209,11 @@ export function validateItem(raw: unknown, job: JobForScoring): ValidateResult {
       warn(`fit_focus contains banned phrase ${JSON.stringify(banned)}, blanked`);
       fit_focus = '';
     }
+  }
+  // A fit_focus in the other language would put e.g. an English phrase inside a French letter (manual kits use it
+  // even when auto-send is blocked). Treat the item as invalid: the job stays unscored and is retried next run.
+  if (fit_focus && fitFocusWrongLanguage(fit_focus, language)) {
+    return { ok: false, reason: `fit_focus is not written in ${language === 'fr' ? 'French' : 'English'}: ${JSON.stringify(fit_focus)}` };
   }
 
   // greeting / salutation
