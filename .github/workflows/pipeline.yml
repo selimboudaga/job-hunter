@@ -1,4 +1,4 @@
-# JobHunter scheduled pipeline: collect -> AI scoring -> Google Sheet.
+# JobHunter scheduled pipeline: collect -> AI scoring -> apply kits / queued emails -> Google Sheet.
 #
 # Repository secrets to create (Settings > Secrets and variables > Actions > New repository secret):
 #   GOOGLE_SERVICE_ACCOUNT_JSON  the FULL JSON content of the service-account key file (not a path)
@@ -6,6 +6,9 @@
 #   CLAUDE_CODE_OAUTH_TOKEN      output of `claude setup-token` (Pro plan, primary scorer)
 #   GEMINI_API_KEY               Google AI Studio API key (fallback scorer)
 #   RAPIDAPI_KEY                 RapidAPI key subscribed to JSearch
+#   APPS_SCRIPT_URL              Apps Script web app /exec URL (saves cover letter PDFs in your Drive)
+#   APPS_SCRIPT_TOKEN            shared secret, same value as the Apps Script Script Property
+# Without APPS_SCRIPT_URL / APPS_SCRIPT_TOKEN, apply kits are still built, just without a PDF in Drive.
 #
 # Schedule: GitHub cron is UTC. Tunis = UTC+1 all year (no DST).
 #   05:00 UTC = 06:00 Tunis | 10:00 UTC = 11:00 Tunis | 14:00 UTC = 15:00 Tunis | 18:00 UTC = 19:00 Tunis
@@ -35,6 +38,8 @@ jobs:
       CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       RAPIDAPI_KEY: ${{ secrets.RAPIDAPI_KEY }}
+      APPS_SCRIPT_URL: ${{ secrets.APPS_SCRIPT_URL }}
+      APPS_SCRIPT_TOKEN: ${{ secrets.APPS_SCRIPT_TOKEN }}
     steps:
       - uses: actions/checkout@v4
 
@@ -43,7 +48,21 @@ jobs:
           node-version: 22
           cache: npm
 
+      # Puppeteer downloads Chrome into ~/.cache/puppeteer during `npm ci` (postinstall): cache it.
+      - name: Cache Puppeteer browser
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/puppeteer
+          key: puppeteer-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
       - run: npm ci
+
+      # No-op when the cached browser matches this Puppeteer version; downloads it otherwise.
+      - name: Ensure Puppeteer Chrome
+        run: npx puppeteer browsers install chrome
+
+      # No extra apt packages: ubuntu-latest already has Chrome's system libraries, and src/letters/pdf.ts launches
+      # with --no-sandbox (Ubuntu 24.04's AppArmor blocks the user-namespace sandbox).
 
       - name: Install Claude Code CLI
         run: npm i -g @anthropic-ai/claude-code

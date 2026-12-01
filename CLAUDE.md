@@ -67,6 +67,15 @@ Every run logs per-source counts to `source_health`; alert if a source returns 0
 - No tailored paragraph, no AI-written hook (Selim's decision).
 - Cover letter PDF attached only if the posting asks for one.
 
+## Applying (decided by Selim 2026-12-01)
+- Email-apply postings are rare (0 of the first 120 scored jobs), so auto-send is not the main channel. Every job with
+  score ≥ `review_threshold` (55) gets an **apply kit** (cleaned title, cover letter text + PDF in Drive, email text, link)
+  and status `Review`: Selim applies by hand in ~2 minutes. Auto-send stays for email postings with score ≥ `score_threshold` (70).
+- On-site/hybrid jobs outside Sousse/Monastir are never auto-sent (kit only).
+- LinkedIn/Indeed job alerts forwarded to Gmail (label `jobs/raw`) become a source in step 5.
+- Later add-on: unsolicited applications to Tunisian IT companies (public recruitment emails), never automatic: each one
+  waits for Selim's approval, max 3/day, 1 per company per 90 days.
+
 ## Auto-send safeguards
 Email address must appear in the posting · score ≥ 70 · all checks pass · max 1 application per company per 30 days ·
 max 8 emails/day · business hours in the company's time zone · random delay · 2-hour cancel window in the UI ·

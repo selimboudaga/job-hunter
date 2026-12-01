@@ -67,7 +67,11 @@ export const LANGUAGES = ['en', 'fr'] as const;
 export const JOB_LANGUAGES = ['en', 'fr', 'other'] as const;
 export const LLM_PROVIDERS = ['claude', 'gemini'] as const;
 export const APPLY_METHODS = ['email', 'form', 'portal', 'linkedin'] as const;
-export const SEND_STATUSES = ['Pending', 'Sent', 'Failed', 'Cancelled', 'DryRun'] as const;
+/** Manual = apply kit ready, Selim applies himself (portal/form) or sends the prepared email himself. */
+export const SEND_STATUSES = ['Pending', 'Sent', 'Failed', 'Cancelled', 'DryRun', 'Manual'] as const;
+/** email = auto-send by Apps Script; manual = apply kit; spontaneous = unsolicited application (always approved by Selim). */
+export const APPLY_CHANNELS = ['email', 'manual', 'spontaneous'] as const;
+export type ApplyChannel = (typeof APPLY_CHANNELS)[number];
 export const CONTACT_ORIGINS = ['posting', 'reply', 'manual'] as const;
 export const CONFIG_TYPES = ['string', 'number', 'boolean', 'list', 'time', 'date'] as const;
 
@@ -181,6 +185,10 @@ export const APPLICATIONS: TabDef = {
     { name: 'followed_up_at', type: 'datetime', note: 'When the follow-up was sent.' },
     { name: 'closed_at', type: 'datetime', note: 'When it was closed (no reply after close_after_days).' },
     { name: 'error', type: 'longtext', note: 'Last send error, if any.', width: 200 },
+    { name: 'channel', type: 'enum', options: APPLY_CHANNELS, note: 'email = sent automatically by Apps Script; manual = apply kit, you apply yourself; spontaneous = unsolicited application (needs your approval).' },
+    { name: 'apply_url', type: 'text', note: 'Where to apply (the posting link).', width: 160 },
+    { name: 'cover_letter_text', type: 'longtext', note: 'Cover letter text, ready to paste into a portal form.', width: 300 },
+    { name: 'checks', type: 'longtext', note: 'Pre-send checks that failed (empty = all passed). An email is only sent automatically when this is empty.', width: 200 },
   ],
 };
 
@@ -256,7 +264,12 @@ export const CONFIG_DEFAULTS: readonly ConfigEntry[] = [
   { key: 'watchlist_lever', type: 'list', value: '', description: 'Lever company handles to check every run.' },
   { key: 'watchlist_ashby', type: 'list', value: '', description: 'Ashby board names to check every run.' },
   // scoring
-  { key: 'score_threshold', type: 'number', value: '70', description: 'Minimum AI score for auto-send.' },
+  { key: 'score_threshold', type: 'number', value: '70', description: 'Minimum AI score for auto-send (only for postings that give an email).' },
+  { key: 'review_threshold', type: 'number', value: '55', description: 'Minimum AI score for an apply kit (cover letter PDF + texts + link) and status Review.' },
+  { key: 'auto_send_cities', type: 'list', value: 'Sousse, Monastir', description: 'On-site/hybrid jobs are auto-sent only in these cities (remote jobs: anywhere). Elsewhere: apply kit only.' },
+  { key: 'contact_phone', type: 'string', value: '+216 93 390 222', description: 'Phone number written in letters and emails.' },
+  { key: 'contact_email', type: 'string', value: 'selim8boudaga@gmail.com', description: 'Email written in the cover letter header.' },
+  { key: 'linkedin_url', type: 'string', value: 'linkedin.com/in/selim-b-685a80309', description: 'LinkedIn URL written in letters and emails (from the CV).' },
   { key: 'score_batch_size', type: 'number', value: '10', description: 'Jobs per AI scoring call.' },
   { key: 'llm_primary', type: 'string', value: 'claude', description: 'AI used for scoring.' },
   { key: 'llm_fallback', type: 'string', value: 'gemini', description: 'AI used if the primary fails.' },

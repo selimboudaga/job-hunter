@@ -14,6 +14,8 @@
     "refilter": "tsx scripts/refilter-new.ts",
     "score": "tsx scripts/score.ts",
     "score:dry": "tsx scripts/score.ts --dry-run",
+    "apply": "tsx scripts/apply.ts",
+    "apply:dry": "tsx scripts/apply.ts --dry-run",
     "pipeline": "tsx scripts/pipeline.ts",
     "test": "node --import tsx --test \"src/**/*.test.ts\"",
     "typecheck": "tsc --noEmit"
@@ -25,7 +27,8 @@
     "@googleapis/sheets": "^18.1.3",
     "cheerio": "^1.2.0",
     "dotenv": "^18.0.10",
-    "entities": "^9.0.0"
+    "entities": "^9.0.0",
+    "puppeteer": "^25.19.0"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
