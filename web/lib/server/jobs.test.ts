@@ -4,9 +4,7 @@ import assert from 'node:assert/strict';
 import { FakeSheet } from './fakeSheet';
 import { SheetStore } from './sheetCore';
 import { HttpError } from './http';
-import { cancelJob, getJobDetail, getStats, listJobs, parseListParams, parsePatch, patchJob, setDryRun } from './jobs';
-import { LoginLimiter, MAX_FAILURES, WINDOW_MS } from './rateLimit';
-import { createSessionToken, SESSION_MAX_AGE_S, verifySessionToken } from './session';
+import { cancelJob, getJobDetail, getStats, listJobs, parseListParams, parsePatch, patchJob, setDryRun, shortLocation } from './jobs';
 
 const NOW = '2026-12-01T12:00:00+01:00';
 
@@ -208,31 +206,26 @@ test('enum validation before any write', async () => {
   assert.equal(sheet.writes.length, 0);
 });
 
-test('session token: sign, verify, tamper, expiry, wrong secret', async () => {
-  const secret = 'x'.repeat(40);
-  const now = Date.now();
-  const t = await createSessionToken(now, secret);
-  assert.equal(await verifySessionToken(t, now, secret), true);
-  assert.equal(await verifySessionToken(t, now + (SESSION_MAX_AGE_S + 1) * 1000, secret), false);
-  assert.equal(await verifySessionToken(t, now, 'y'.repeat(40)), false);
-  assert.equal(await verifySessionToken(t, now, 'short'), false);
-  const [p, sig] = t.split('.');
-  const forged = Buffer.from(JSON.stringify({ exp: 9e9 })).toString('base64url');
-  assert.equal(await verifySessionToken(`${forged}.${sig}`, now, secret), false);
-  assert.equal(await verifySessionToken(`${p}.${sig}x`, now, secret), false);
-  assert.equal(await verifySessionToken(undefined, now, secret), false);
-});
+test('location: a list of 4+ places is shortened (Worldwide if eligibility Worldwide, else 2 + "N more")', async () => {
+  const countries = 'Afghanistan, Albania, Algeria, Andorra, Angola, Argentina';
+  assert.equal(shortLocation(countries, 'Worldwide'), 'Worldwide');
+  assert.equal(shortLocation(countries, 'EMEA'), 'Afghanistan, Albania +4 more');
+  assert.equal(shortLocation('Germany; France; Spain; Italy', ''), 'Germany, France +2 more');
+  assert.equal(shortLocation('Sousse, Sousse, Tunisia', 'Worldwide'), 'Sousse, Sousse, Tunisia'); // 3 places: kept
+  assert.equal(shortLocation('Remote', 'Worldwide'), 'Remote');
+  assert.equal(shortLocation('', 'Worldwide'), '');
 
-test('login limiter: 5 failures in 15 min -> blocked, window expiry, success resets', () => {
-  const l = new LoginLimiter();
-  for (let i = 0; i < MAX_FAILURES; i++) {
-    assert.equal(l.isBlocked('1.2.3.4', 1000), false);
-    l.fail('1.2.3.4', 1000);
-  }
-  assert.equal(l.isBlocked('1.2.3.4', 2000), true);
-  assert.equal(l.isBlocked('5.6.7.8', 2000), false);
-  assert.equal(l.isBlocked('1.2.3.4', 1000 + WINDOW_MS), false);
-  l.fail('9.9.9.9', 0);
-  l.succeed('9.9.9.9');
-  assert.equal(l.retryAfter('9.9.9.9', 0), 0);
+  const sheet = new FakeSheet({
+    jobs: [
+      { id: 'p1', status: 'New', title: 'Dev', company: 'Pavago', location_raw: countries, remote_eligibility: 'Worldwide', score: 70 },
+      { id: 'p2', status: 'New', title: 'Dev', company: 'Other', location_raw: `${countries}, Austria`, remote_eligibility: 'EMEA', score: 60 },
+      { id: 'p3', status: 'New', title: 'Dev', company: 'Local', city: 'Sousse', location_raw: countries, score: 50 },
+    ],
+  });
+  const store = new SheetStore(sheet);
+  const cards = await listJobs(store, params('view=explore'));
+  assert.deepEqual(cards.map((c) => c.location), ['Worldwide', 'Afghanistan, Albania +5 more', 'Sousse']);
+  const d = await getJobDetail(store, 'p2');
+  assert.equal(d.location, 'Afghanistan, Albania +5 more');
+  assert.equal(d.remoteEligibility, 'EMEA');
 });

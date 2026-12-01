@@ -29,10 +29,10 @@ import type { ReadResult, Rec, RowUpdate, SheetStore } from './sheetCore';
 
 const JOB_CARD_COLS = [
   'updated_at', 'status', 'source', 'title', 'company', 'location_raw', 'city', 'work_mode', 'score', 'posted_at',
-  'salary', 'application_id',
+  'salary', 'application_id', 'remote_eligibility',
 ] as const;
 const JOB_DETAIL_COLS = [
-  ...JOB_CARD_COLS, 'url', 'score_reasons', 'remote_eligibility', 'seniority', 'role_category', 'language',
+  ...JOB_CARD_COLS, 'url', 'score_reasons', 'seniority', 'role_category', 'language',
   'apply_method', 'hr_email', 'hr_name', 'recommended_channel', 'notes', 'filter_reason',
 ] as const;
 const JOB_LONG_COLS = ['description'] as const; // read for one row only
@@ -71,10 +71,10 @@ const TRANSITIONS: Record<JobAction, { from: readonly JobStatus[]; to: (hasKit: 
 
 // ---------------------------------------------------------------- helpers
 
-const s = (r: Rec | undefined, k: string) => (r?.[k] ?? '').trim();
+export const s = (r: Rec | undefined, k: string) => (r?.[k] ?? '').trim();
 const oneOf = <T extends string>(v: string, list: readonly string[]): T | '' => (list.includes(v) ? (v as T) : '');
 
-function time(v: string): number {
+export function time(v: string): number {
   return parseDate(v)?.getTime() ?? Number.NaN;
 }
 
@@ -92,7 +92,7 @@ function asc(a: number, b: number): number {
   return a - b;
 }
 
-function scoreOf(job: Rec): number | null {
+export function scoreOf(job: Rec): number | null {
   const v = s(job, 'score');
   if (!v) return null;
   const n = Number(v);
@@ -103,12 +103,13 @@ function fold(v: string): string {
   return v.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 }
 
-interface AppIndex {
+export interface AppIndex {
   byId: Map<string, Rec>;
   byJob: Map<string, Rec>; // latest application (queued_at) per job
 }
 
-function indexApps(apps: readonly Rec[]): AppIndex {
+/** Needs applications.job_id + queued_at. */
+export function indexApps(apps: readonly Rec[]): AppIndex {
   const byId = new Map<string, Rec>();
   const byJob = new Map<string, Rec>();
   for (const a of apps) {
@@ -122,13 +123,24 @@ function indexApps(apps: readonly Rec[]): AppIndex {
 }
 
 /** jobs.application_id first, else the latest application whose job_id is this job. */
-function findApp(job: Rec, idx: AppIndex): Rec | undefined {
+export function findApp(job: Rec, idx: AppIndex): Rec | undefined {
   const appId = s(job, 'application_id');
   return (appId ? idx.byId.get(appId) : undefined) ?? idx.byJob.get(job.id!);
 }
 
-function statusOf(job: Rec): JobStatus | '' {
+export function statusOf(job: Rec): JobStatus | '' {
   return oneOf<JobStatus>(s(job, 'status'), JOB_STATUSES);
+}
+
+/**
+ * A location that is a list of 4+ places (comma/semicolon separated, e.g. every country a remote job accepts) is
+ * shortened for the cards: 'Worldwide' when the job's remote eligibility is Worldwide, else 'A, B +N more'.
+ */
+export function shortLocation(location: string, remoteEligibility: string): string {
+  const parts = location.split(/[,;]/).map((p) => p.trim()).filter(Boolean);
+  if (parts.length < 4) return location;
+  if (remoteEligibility.trim() === 'Worldwide') return 'Worldwide';
+  return `${parts[0]}, ${parts[1]} +${parts.length - 2} more`;
 }
 
 function toCard(job: Rec, app: Rec | undefined): JobCard {
@@ -137,7 +149,7 @@ function toCard(job: Rec, app: Rec | undefined): JobCard {
     id: job.id!,
     title: s(app, 'job_title') || s(job, 'title'),
     company: s(job, 'company'),
-    location: s(job, 'city') || s(job, 'location_raw'),
+    location: shortLocation(s(job, 'city') || s(job, 'location_raw'), s(job, 'remote_eligibility')),
     workMode: oneOf<WorkMode>(s(job, 'work_mode'), WORK_MODES) as WorkMode,
     score: scoreOf(job),
     status,

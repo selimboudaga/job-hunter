@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { ReviewScreen } from "@/components/screens/ReviewScreen";
+import { DashboardScreen } from "@/components/screens/DashboardScreen";
 
-export const metadata: Metadata = { title: "To apply" };
+export const metadata: Metadata = { title: "Dashboard" };
 
 export default function Page() {
-  return <ReviewScreen />;
+  return <DashboardScreen />;
 }

@@ -9,6 +9,13 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   outputFileTracingRoot: repoRoot,
+  // No auth (Selim's choice): keep every page, API response and file out of search engines (+ app/robots.ts).
+  headers: async () => [
+    {
+      source: "/:path*",
+      headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+    },
+  ],
   turbopack: {
     root: repoRoot,
     rules: {

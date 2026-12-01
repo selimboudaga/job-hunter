@@ -14,13 +14,13 @@ async function jobId(ctx: Ctx): Promise<string> {
 }
 
 /** GET /api/jobs/:id -> JobDetail | 404 */
-export async function GET(req: Request, ctx: Ctx): Promise<Response> {
-  return guarded(req, async () => json(await getJobDetail(getStore(), await jobId(ctx))));
+export async function GET(_req: Request, ctx: Ctx): Promise<Response> {
+  return guarded(async () => json(await getJobDetail(getStore(), await jobId(ctx))));
 }
 
 /** PATCH /api/jobs/:id JobPatch -> JobDetail | 400 | 404 | 409 */
 export async function PATCH(req: Request, ctx: Ctx): Promise<Response> {
-  return guarded(req, async () => {
+  return guarded(async () => {
     const id = await jobId(ctx);
     const patch = parsePatch(await readJson(req));
     return json(await patchJob(getStore(), id, patch));

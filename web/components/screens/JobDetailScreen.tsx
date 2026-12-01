@@ -1,37 +1,44 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   Ban,
-  Building,
+  Building2,
   CalendarClock,
   Check,
-  ChevronDown,
   ChevronLeft,
   Clock,
   Copy,
   ExternalLink,
   FileText,
+  Globe,
   Info,
+  Languages,
   Mail,
   MapPin,
   MessageSquare,
   Send,
+  Sparkles,
   Trophy,
   Undo2,
+  Wallet,
   X,
 } from "lucide-react";
+import { toast } from "sonner";
 import { api, errorMessage } from "@/lib/api";
 import { countdown, formatTunis, timeAgo } from "@/lib/format";
 import type { JobAction, JobDetail, JobStatus } from "@/lib/types";
-import { useAppState } from "../AppState";
+import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Textarea } from "@/components/ui/textarea";
 import { copyText } from "../clipboard";
+import { ErrorState, Panel, PanelHeader, ScorePill, StatusBadge } from "../common";
+import { useConfirm } from "../confirm";
 import { useLoad, useNow } from "../hooks";
-import { Page, PageHeader } from "../PageHeader";
-import { useToast } from "../Toast";
-import { Button, Card, Chip, ErrorState, IconButton, ScoreBadge, SectionTitle, Skeleton, StatusChip, buttonClass, cx, workModeTone } from "../ui";
+import { useJobActions } from "../jobs/useJobActions";
+import { Page, PageHeader } from "../shell/PageHeader";
 
 const APPLIED: JobStatus[] = ["Sent", "Followed-up", "Replied", "Interview", "Offer"];
 const DONE: JobStatus[] = ["Rejected", "Closed"];
@@ -40,53 +47,118 @@ function useBack() {
   const router = useRouter();
   return () => {
     if (typeof window !== "undefined" && window.history.length > 1) router.back();
-    else router.push("/");
+    else router.push("/review");
   };
+}
+
+function BackButton() {
+  const back = useBack();
+  return (
+    <Button variant="ghost" size="icon" className="-ml-1.5 text-slate-600" onClick={back} aria-label="Back">
+      <ChevronLeft className="size-5" />
+    </Button>
+  );
 }
 
 /* ---------- Skeleton ---------- */
 
 export function JobDetailSkeleton() {
   return (
-    <Page>
-      <PageHeader title={<Skeleton className="h-6 w-40" />} />
-      <Card className="space-y-3 p-4" aria-label="Loading">
-        <div className="flex gap-3">
-          <Skeleton className="size-14 rounded-xl" />
-          <div className="flex-1 space-y-2">
-            <Skeleton className="h-5 w-4/5" />
-            <Skeleton className="h-4 w-1/2" />
+    <>
+      <PageHeader title={<Skeleton className="h-5 w-48 bg-slate-200/60" />} leading={<BackButton />} search={false} />
+      <Page>
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] xl:grid-cols-[minmax(0,1fr)_24rem]" aria-label="Loading">
+          <div className="space-y-6">
+            <Panel className="space-y-4 p-6">
+              <Skeleton className="h-7 w-3/5 bg-slate-200/60" />
+              <Skeleton className="h-4 w-1/3 bg-slate-200/50" />
+              <Skeleton className="h-4 w-2/3 bg-slate-200/50" />
+            </Panel>
+            <Panel className="space-y-3 p-6">
+              <Skeleton className="h-4 w-full bg-slate-200/50" />
+              <Skeleton className="h-4 w-5/6 bg-slate-200/50" />
+              <Skeleton className="h-4 w-4/6 bg-slate-200/50" />
+            </Panel>
           </div>
+          <Panel className="space-y-3 p-5">
+            <Skeleton className="h-11 w-full rounded-xl bg-slate-200/60" />
+            <Skeleton className="h-11 w-full rounded-xl bg-slate-200/50" />
+            <Skeleton className="h-24 w-full rounded-xl bg-slate-200/40" />
+          </Panel>
         </div>
-        <Skeleton className="h-4 w-2/3" />
-        <Skeleton className="h-4 w-1/2" />
-      </Card>
-      <div className="mt-4 grid grid-cols-2 gap-2">
-        <Skeleton className="h-12 rounded-xl" />
-        <Skeleton className="h-12 rounded-xl" />
-        <Skeleton className="h-12 rounded-xl" />
-        <Skeleton className="h-12 rounded-xl" />
-      </div>
-    </Page>
+      </Page>
+    </>
   );
 }
 
 /* ---------- Pieces ---------- */
 
-function Collapsible({ title, children, defaultOpen }: { title: string; children: React.ReactNode; defaultOpen?: boolean }) {
+/** Long text clamped to a few lines with a "Show more" toggle. */
+function LongText({ text, lines = "max-h-72" }: { text: string; lines?: string }) {
+  const [open, setOpen] = useState(false);
+  const long = text.length > 700;
   return (
-    <details className="group rounded-xl border border-line bg-surface shadow-card" open={defaultOpen}>
-      <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 px-4 font-semibold [&::-webkit-details-marker]:hidden">
-        {title}
-        <ChevronDown size={20} className="text-muted transition-transform group-open:rotate-180" aria-hidden />
-      </summary>
-      <div className="border-t border-line px-4 py-3">{children}</div>
-    </details>
+    <div>
+      <div className={cn("relative text-sm leading-relaxed whitespace-pre-line text-slate-700", long && !open && `${lines} overflow-hidden`)}>
+        {text}
+        {long && !open && <div aria-hidden className="absolute inset-x-0 bottom-0 h-16 bg-linear-to-t from-white to-transparent" />}
+      </div>
+      {long && (
+        <button type="button" onClick={() => setOpen((v) => !v)} className="mt-2 text-[13px] font-medium text-indigo-600 hover:text-indigo-700">
+          {open ? "Show less" : "Show more"}
+        </button>
+      )}
+    </div>
+  );
+}
+
+function MetaItem({ icon, children }: { icon: React.ReactNode; children: React.ReactNode }) {
+  return (
+    <span className="inline-flex min-w-0 items-center gap-1.5 text-[13px] text-slate-600 [&>svg]:size-4 [&>svg]:shrink-0 [&>svg]:text-slate-400">
+      {icon}
+      <span className="truncate">{children}</span>
+    </span>
+  );
+}
+
+function KitRow({
+  icon,
+  label,
+  hint,
+  onClick,
+  href,
+}: {
+  icon: React.ReactNode;
+  label: string;
+  hint?: string;
+  onClick?: () => void;
+  href?: string;
+}) {
+  const cls =
+    "group flex min-h-11 w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-sm text-slate-800 transition-colors hover:bg-slate-100/80 [&>svg]:size-4 [&>svg]:shrink-0 [&>svg]:text-slate-500";
+  const inner = (
+    <>
+      {icon}
+      <span className="flex-1 font-medium">{label}</span>
+      {hint && <span className="text-xs text-slate-400 group-hover:text-slate-500">{hint}</span>}
+    </>
+  );
+  if (href) {
+    const external = !href.startsWith("mailto:");
+    return (
+      <a href={href} className={cls} target={external ? "_blank" : undefined} rel={external ? "noopener noreferrer" : undefined}>
+        {inner}
+      </a>
+    );
+  }
+  return (
+    <button type="button" className={cls} onClick={onClick}>
+      {inner}
+    </button>
   );
 }
 
 function NotesEditor({ job, onSaved }: { job: JobDetail; onSaved: (j: JobDetail) => void }) {
-  const toast = useToast();
   const [text, setText] = useState(job.notes);
   const [saving, setSaving] = useState(false);
   const dirty = text !== job.notes;
@@ -95,60 +167,60 @@ function NotesEditor({ job, onSaved }: { job: JobDetail; onSaved: (j: JobDetail)
     setSaving(true);
     try {
       onSaved(await api.patchJob(job.id, { notes: text }));
-      toast("Notes saved");
+      toast.success("Notes saved");
     } catch (e) {
-      toast(errorMessage(e), "error");
+      toast.error(errorMessage(e));
     } finally {
       setSaving(false);
     }
   }
 
   return (
-    <div className="space-y-2">
+    <div className="space-y-2.5">
       <label htmlFor="notes" className="sr-only">
         Notes
       </label>
-      <textarea
+      <Textarea
         id="notes"
         value={text}
         onChange={(e) => setText(e.target.value)}
         rows={4}
         placeholder="Contact name, interview date, anything to remember…"
-        className="w-full resize-y rounded-xl border border-line bg-bg p-3 text-base outline-none placeholder:text-muted focus:border-accent"
+        className="min-h-24 resize-y rounded-xl border-slate-200/80 bg-white/80 text-base shadow-none sm:text-sm"
       />
-      <div className="flex justify-end gap-2">
-        {dirty && (
-          <Button size="sm" variant="ghost" onClick={() => setText(job.notes)} disabled={saving}>
+      {dirty && (
+        <div className="flex justify-end gap-2">
+          <Button variant="ghost" size="sm" onClick={() => setText(job.notes)} disabled={saving}>
             Discard
           </Button>
-        )}
-        <Button size="sm" variant="primary" onClick={save} disabled={!dirty} busy={saving}>
-          Save notes
-        </Button>
-      </div>
+          <Button size="sm" onClick={save} disabled={saving}>
+            Save notes
+          </Button>
+        </div>
+      )}
     </div>
   );
 }
 
-function TimelineItem({ icon, title, when, children, tone = "neutral" }: { icon: React.ReactNode; title: string; when?: string; children?: React.ReactNode; tone?: "good" | "warn" | "neutral" | "bad" }) {
+type Tone = "good" | "warn" | "bad" | "neutral";
+
+function TimelineItem({ icon, title, when, children, tone = "neutral" }: { icon: React.ReactNode; title: string; when?: string; children?: React.ReactNode; tone?: Tone }) {
   return (
-    <li className="relative flex gap-3 pb-4 last:pb-0">
+    <li className="relative flex gap-3 pb-5 last:pb-0">
       <span
-        className={cx(
-          "z-10 flex size-8 shrink-0 items-center justify-center rounded-full",
-          tone === "good" && "bg-good-soft text-good",
-          tone === "warn" && "bg-warn-soft text-warn",
-          tone === "bad" && "bg-bad-soft text-bad",
-          tone === "neutral" && "bg-surface-2 text-muted",
+        className={cn(
+          "z-10 flex size-7 shrink-0 items-center justify-center rounded-full ring-4 ring-white [&>svg]:size-3.5",
+          tone === "good" && "bg-emerald-50 text-emerald-600",
+          tone === "warn" && "bg-amber-50 text-amber-600",
+          tone === "bad" && "bg-rose-50 text-rose-600",
+          tone === "neutral" && "bg-slate-100 text-slate-500",
         )}
       >
         {icon}
       </span>
-      <div className="min-w-0 flex-1 pt-1">
-        <p className="text-sm font-medium">
-          {title}
-          {when && <span className="font-normal text-muted"> · {when}</span>}
-        </p>
+      <div className="min-w-0 flex-1 pt-0.5">
+        <p className="text-sm font-medium text-slate-900">{title}</p>
+        {when && <p className="text-xs text-slate-500">{when}</p>}
         {children}
       </div>
     </li>
@@ -159,70 +231,63 @@ function Timeline({ job, now }: { job: JobDetail; now: number }) {
   const a = job.application;
   const items: React.ReactNode[] = [];
   if (a?.sentAt) {
-    items.push(
-      <TimelineItem key="sent" icon={<Send size={15} aria-hidden />} title={a.channel === "email" ? "Email sent" : "Applied"} when={formatTunis(a.sentAt, now)} tone="good" />,
-    );
+    items.push(<TimelineItem key="sent" icon={<Send />} title={a.channel === "email" ? "Email sent" : "Applied"} when={formatTunis(a.sentAt, now)} />);
   } else if (APPLIED.includes(job.status)) {
-    items.push(<TimelineItem key="sent" icon={<Send size={15} aria-hidden />} title="Applied" tone="good" />);
+    items.push(<TimelineItem key="sent" icon={<Send />} title="Applied" />);
   }
   if (a?.sendStatus === "DryRun") {
-    items.push(<TimelineItem key="dry" icon={<Info size={15} aria-hidden />} title="Dry run: logged, not emailed" tone="warn" />);
+    items.push(<TimelineItem key="dry" icon={<Info />} title="Dry run: logged, not emailed" tone="warn" />);
   }
   if (a?.followedUpAt) {
-    items.push(<TimelineItem key="fu" icon={<Mail size={15} aria-hidden />} title="Follow-up sent" when={formatTunis(a.followedUpAt, now)} tone="good" />);
+    items.push(<TimelineItem key="fu" icon={<Mail />} title="Follow-up sent" when={formatTunis(a.followedUpAt, now)} />);
   } else if (a?.followupDueAt && !a.lastReplyAt && !DONE.includes(job.status)) {
-    items.push(
-      <TimelineItem key="fu" icon={<CalendarClock size={15} aria-hidden />} title="Follow-up due" when={`${formatTunis(a.followupDueAt, now)} (${timeAgo(a.followupDueAt, now)})`} />,
-    );
+    items.push(<TimelineItem key="fu" icon={<CalendarClock />} title="Follow-up due" when={`${formatTunis(a.followupDueAt, now)} (${timeAgo(a.followupDueAt, now)})`} />);
   }
   if (a?.lastReplyAt) {
     items.push(
-      <TimelineItem key="reply" icon={<MessageSquare size={15} aria-hidden />} title="Reply received" when={formatTunis(a.lastReplyAt, now)} tone="good">
-        {a.replySnippet && (
-          <blockquote className="mt-1.5 rounded-lg border-l-2 border-good bg-good-soft/60 px-3 py-2 text-sm italic text-fg">“{a.replySnippet}”</blockquote>
-        )}
+      <TimelineItem key="reply" icon={<MessageSquare />} title="Reply received" when={formatTunis(a.lastReplyAt, now)} tone="good">
+        {a.replySnippet && <p className="mt-2 rounded-xl border border-slate-200/80 bg-slate-50/80 px-3 py-2 text-[13px] leading-relaxed text-slate-700">{a.replySnippet}</p>}
       </TimelineItem>,
     );
   }
   if (job.status === "Interview" || job.status === "Offer") {
-    items.push(<TimelineItem key="st" icon={<Trophy size={15} aria-hidden />} title={job.status} when={formatTunis(job.updatedAt, now)} tone="good" />);
+    items.push(<TimelineItem key="st" icon={<Trophy />} title={job.status} when={formatTunis(job.updatedAt, now)} tone="good" />);
   }
   if (job.status === "Rejected" || job.status === "Closed") {
-    items.push(<TimelineItem key="st" icon={<X size={15} aria-hidden />} title={job.status} when={formatTunis(job.updatedAt, now)} tone={job.status === "Rejected" ? "bad" : "neutral"} />);
+    items.push(<TimelineItem key="st" icon={<X />} title={job.status} when={formatTunis(job.updatedAt, now)} tone={job.status === "Rejected" ? "bad" : "neutral"} />);
   }
   if (a?.error) {
-    items.push(<TimelineItem key="err" icon={<Ban size={15} aria-hidden />} title="Send error" tone="bad"><p className="text-sm text-bad">{a.error}</p></TimelineItem>);
+    items.push(
+      <TimelineItem key="err" icon={<Ban />} title="Send error" tone="bad">
+        <p className="mt-1 text-[13px] text-rose-700">{a.error}</p>
+      </TimelineItem>,
+    );
   }
   if (!items.length) return null;
-  return (
-    <ol className="relative before:absolute before:bottom-4 before:left-4 before:top-4 before:w-px before:bg-line">{items}</ol>
-  );
+  return <ol className="relative before:absolute before:top-3 before:bottom-3 before:left-3.5 before:w-px before:bg-slate-200">{items}</ol>;
 }
 
 /* ---------- Screen ---------- */
 
 export function JobDetailScreen({ id }: { id: string }) {
-  const toast = useToast();
   const back = useBack();
-  const { refreshStats, hide, unhide } = useAppState();
+  const confirm = useConfirm();
   const now = useNow(1000);
   const res = useLoad(() => api.job(id), id);
   const job = res.data;
-  const [busy, setBusy] = useState<string | null>(null);
+  const { run, cancelEmail, busy } = useJobActions(res.setData);
+  const [copied, setCopied] = useState<string | null>(null);
 
   if (res.error && !job) {
     return (
-      <Page>
-        <PageHeader
-          title="Job"
-          leading={
-            <IconButton label="Back" onClick={back} className="-ml-2">
-              <ChevronLeft size={24} aria-hidden />
-            </IconButton>
-          }
-        />
-        <ErrorState message={res.error} onRetry={res.reload} />
-      </Page>
+      <>
+        <PageHeader title="Job" leading={<BackButton />} search={false} />
+        <Page>
+          <Panel>
+            <ErrorState message={res.error} onRetry={res.reload} />
+          </Panel>
+        </Page>
+      </>
     );
   }
   if (!job) return <JobDetailSkeleton />;
@@ -233,294 +298,274 @@ export function JobDetailScreen({ id }: { id: string }) {
   const isDone = DONE.includes(job.status);
   const isQueued = job.status === "Queued";
   const canApply = !isApplied && !isDone && !isQueued;
+  const pending = (action: string) => busy === `${job.id}:${action}`;
 
-  async function act(action: JobAction, opts: { confirm?: string; leave?: boolean; ok: string }) {
+  async function act(action: JobAction, leave = false) {
     if (!job) return;
-    if (opts.confirm && !window.confirm(opts.confirm)) return;
-    setBusy(action);
-    if (opts.leave) hide(job.id);
-    try {
-      const next = await api.patchJob(job.id, { action });
-      res.setData(next);
-      if (action === "reopen") unhide(job.id);
-      toast(opts.ok);
-      refreshStats();
-      if (opts.leave) back();
-    } catch (e) {
-      if (opts.leave) unhide(job.id);
-      toast(errorMessage(e), "error");
-    } finally {
-      setBusy(null);
+    if (action === "rejected") {
+      const ok = await confirm({ title: "Mark as rejected?", description: "It moves to the archive. You can reopen it later.", confirmLabel: "Mark rejected", destructive: true });
+      if (!ok) return;
     }
-  }
-
-  async function cancelEmail() {
-    if (!job || !window.confirm(`Cancel the email to ${job.company}? The job goes back to "To apply".`)) return;
-    setBusy("cancel");
-    try {
-      res.setData(await api.cancel(job.id));
-      toast("Email cancelled");
-      refreshStats();
-    } catch (e) {
-      toast(errorMessage(e), "error");
-      res.reload();
-    } finally {
-      setBusy(null);
-    }
+    const next = await run(job, action, leave);
+    if (next && leave) back();
   }
 
   async function copy(text: string, what: string) {
-    if (await copyText(text)) toast(`${what} copied`);
-    else toast("Could not copy", "error");
+    if (await copyText(text)) {
+      toast.success(`${what} copied`);
+      setCopied(what);
+      setTimeout(() => setCopied((c) => (c === what ? null : c)), 1800);
+    } else toast.error("Could not copy");
   }
 
   const emailText = a ? `${a.subject}\n\n${a.body}`.trim() : "";
   const mailto =
-    a?.toEmail && a.subject
-      ? `mailto:${encodeURIComponent(a.toEmail)}?subject=${encodeURIComponent(a.subject)}&body=${encodeURIComponent(a.body)}`
-      : "";
+    a?.toEmail && a.subject ? `mailto:${encodeURIComponent(a.toEmail)}?subject=${encodeURIComponent(a.subject)}&body=${encodeURIComponent(a.body)}` : "";
   const showActionBar = canApply || isQueued;
+  const eligibility = job.workMode === "Remote" && job.remoteEligibility && job.remoteEligibility !== "Unknown" ? job.remoteEligibility : "";
+
+  const primaryButtons = (
+    <>
+      {postingUrl && (
+        <Button
+          asChild
+          size="xl"
+          className="w-full border-0 bg-linear-to-r from-indigo-600 to-violet-600 text-white shadow-md shadow-indigo-600/20 hover:from-indigo-600/95 hover:to-violet-600/95"
+        >
+          <a href={postingUrl} target="_blank" rel="noopener noreferrer">
+            <ExternalLink />
+            Open posting
+          </a>
+        </Button>
+      )}
+      {canApply && (
+        <Button size="xl" variant="outline" className="w-full" disabled={pending("applied")} onClick={() => act("applied", true)}>
+          <Check />
+          Mark as applied
+        </Button>
+      )}
+      {isQueued && (
+        <Button
+          size="xl"
+          variant="outline"
+          className="w-full text-rose-600 hover:text-rose-700"
+          disabled={pending("cancel")}
+          onClick={async () => {
+            const next = await cancelEmail(job);
+            if (next) res.setData(next);
+          }}
+        >
+          <X />
+          Cancel email
+        </Button>
+      )}
+    </>
+  );
 
   return (
-    <Page withActions={showActionBar}>
-      <PageHeader
-        title={job.company || "Job"}
-        subtitle={<StatusChip status={job.status} />}
-        leading={
-          <IconButton label="Back" onClick={back} className="-ml-2">
-            <ChevronLeft size={24} aria-hidden />
-          </IconButton>
-        }
-      />
+    <>
+      <PageHeader title={job.title} subtitle={job.company} leading={<BackButton />} search={false} />
+      <Page className={cn(showActionBar && "pb-[calc(6rem+env(safe-area-inset-bottom))] md:pb-12")}>
+        <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-6 xl:grid-cols-[minmax(0,1fr)_24rem]">
+          {/* Header */}
+          <Panel className="p-5 sm:p-6 lg:col-start-1 lg:row-start-1">
+            <div className="flex items-start gap-4">
+              <div className="min-w-0 flex-1">
+                <div className="mb-3 flex flex-wrap items-center gap-2">
+                  <StatusBadge status={job.status} />
+                  {job.postedAt && <span className="text-xs text-slate-500">Posted {timeAgo(job.postedAt, now)}</span>}
+                </div>
+                <h2 className="text-xl leading-tight font-semibold tracking-tight text-balance text-slate-900 sm:text-2xl">{job.title}</h2>
+                <p className="mt-1 flex items-center gap-1.5 text-[15px] text-slate-600">
+                  <Building2 className="size-4 text-slate-400" aria-hidden />
+                  {job.company}
+                </p>
+              </div>
+              <div className="flex flex-col items-center gap-1">
+                <ScorePill score={job.score} size="lg" />
+                <span className="text-[11px] text-slate-400">match</span>
+              </div>
+            </div>
+            <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 border-t border-slate-100 pt-4">
+              {job.location && <MetaItem icon={<MapPin />}>{job.location}</MetaItem>}
+              {job.workMode && <MetaItem icon={<Globe />}>{eligibility ? `${job.workMode} · ${eligibility}` : job.workMode}</MetaItem>}
+              {job.seniority && <MetaItem icon={<Sparkles />}>{job.seniority}</MetaItem>}
+              {job.language && <MetaItem icon={<Languages />}>{job.language.toUpperCase()}</MetaItem>}
+              {job.salary && <MetaItem icon={<Wallet />}>{job.salary}</MetaItem>}
+              {job.source && <MetaItem icon={<Info />}>via {job.source}</MetaItem>}
+            </div>
+          </Panel>
 
-      {/* Summary */}
-      <Card className="p-4">
-        <div className="flex gap-3">
-          <ScoreBadge score={job.score} size="lg" />
-          <div className="min-w-0 flex-1">
-            <h2 className="text-lg font-semibold leading-snug">{job.title}</h2>
-            <p className="mt-0.5 flex items-center gap-1.5 text-sm text-muted">
-              <Building size={14} aria-hidden className="shrink-0" />
-              <span className="truncate">{job.company}</span>
-            </p>
-            {job.location && (
-              <p className="mt-0.5 flex items-center gap-1.5 text-sm text-muted">
-                <MapPin size={14} aria-hidden className="shrink-0" />
-                <span className="truncate">{job.location}</span>
-              </p>
-            )}
-          </div>
-        </div>
-        <div className="mt-3 flex flex-wrap gap-1.5">
-          {job.workMode && <Chip tone={workModeTone(job.workMode)}>{job.workMode}</Chip>}
-          {job.workMode === "Remote" && job.remoteEligibility && job.remoteEligibility !== "Unknown" && <Chip tone="accent">{job.remoteEligibility}</Chip>}
-          {job.seniority && <Chip>{job.seniority}</Chip>}
-          {job.language && <Chip>{job.language.toUpperCase()}</Chip>}
-          {job.source && <Chip>{job.source}</Chip>}
-          {job.postedAt && <Chip>Posted {timeAgo(job.postedAt, now)}</Chip>}
-        </div>
-        {job.salary && <p className="mt-3 text-sm font-semibold text-good">{job.salary}</p>}
-        {job.scoreReasons && <p className="mt-3 whitespace-pre-line text-sm leading-relaxed">{job.scoreReasons}</p>}
-        {a?.checks && (
-          <p className="mt-3 flex gap-1.5 text-xs text-muted">
-            <Info size={14} aria-hidden className="mt-px shrink-0" />
-            <span>Not auto-sent because: {a.checks}</span>
-          </p>
-        )}
-      </Card>
-
-      {/* Queued email */}
-      {isQueued && a && (
-        <Card className="mt-4 border-warn/30 bg-warn-soft p-4">
-          <p className="flex items-center gap-2 font-semibold text-warn">
-            <Clock size={18} aria-hidden />
-            Sends {formatTunis(a.sendAfter || job.sendAfter, now)}
-          </p>
-          <p className="mt-1 text-sm">
-            In <span className="font-semibold tabular-nums">{countdown(a.sendAfter || job.sendAfter, now)}</span>
-            {a.toEmail && (
-              <>
-                {" "}
-                to <span className="font-medium">{a.toName ? `${a.toName} <${a.toEmail}>` : a.toEmail}</span>
-              </>
-            )}
-          </p>
-        </Card>
-      )}
-
-      {/* Applied: timeline + status */}
-      {(isApplied || isDone) && (
-        <>
-          <SectionTitle>Timeline</SectionTitle>
-          <Card className="p-4">
-            <Timeline job={job} now={now} />
-            {isApplied && (
-              <div className="mt-4 grid grid-cols-3 gap-2 border-t border-line pt-4">
-                {(
-                  [
-                    { action: "interview", label: "Interview", status: "Interview" },
-                    { action: "offer", label: "Offer", status: "Offer" },
-                    { action: "rejected", label: "Rejected", status: "Rejected" },
-                  ] as const
-                ).map((b) => {
-                  const current = job.status === b.status;
-                  return (
-                    <Button
-                      key={b.action}
-                      size="bar"
-                      variant={b.action === "rejected" ? "danger" : current ? "good" : "secondary"}
-                      aria-pressed={current}
-                      disabled={current}
-                      className="disabled:opacity-100"
-                      busy={busy === b.action}
-                      onClick={() => act(b.action, { ok: `Marked as ${b.label.toLowerCase()}`, confirm: b.action === "rejected" ? "Mark as rejected? It moves to the archive." : undefined })}
-                    >
-                      {current && <Check size={16} aria-hidden />}
-                      {b.label}
-                    </Button>
-                  );
-                })}
+          {/* Apply panel (sticky on desktop) */}
+          <aside className="space-y-5 lg:sticky lg:top-22 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+            {isQueued && a && (
+              <div className="rounded-2xl border border-amber-200/80 bg-amber-50/80 p-4 backdrop-blur">
+                <p className="flex items-center gap-2 text-sm font-semibold text-amber-900">
+                  <Clock className="size-4 text-amber-600" aria-hidden />
+                  Sends in <span className="tabular-nums">{countdown(a.sendAfter || job.sendAfter, now)}</span>
+                </p>
+                <p className="mt-1 text-[13px] text-amber-900/80">
+                  {formatTunis(a.sendAfter || job.sendAfter, now)}
+                  {a.toEmail && <> to {a.toName ? `${a.toName} <${a.toEmail}>` : a.toEmail}</>}
+                </p>
               </div>
             )}
-            {isDone && (
-              <Button className="mt-4 w-full" busy={busy === "reopen"} onClick={() => act("reopen", { ok: "Reopened" })}>
-                <Undo2 size={18} aria-hidden />
-                Reopen
+
+            <Panel className="p-2">
+              {(postingUrl || canApply || isQueued) && <div className="hidden space-y-2 p-2 pb-3 md:block">{primaryButtons}</div>}
+              <div className="px-3 pt-2 pb-1 md:border-t md:border-slate-100 md:pt-3">
+                <h3 className="text-xs font-medium tracking-wide text-slate-500 uppercase">Apply kit</h3>
+              </div>
+              {a ? (
+                <div className="pb-1">
+                  {a.coverLetterText && (
+                    <KitRow icon={copied === "Cover letter" ? <Check className="text-emerald-600!" /> : <Copy />} label="Copy cover letter" hint={a.language.toUpperCase()} onClick={() => copy(a.coverLetterText, "Cover letter")} />
+                  )}
+                  {emailText && <KitRow icon={copied === "Email" ? <Check className="text-emerald-600!" /> : <Mail />} label="Copy email text" hint="subject + body" onClick={() => copy(emailText, "Email")} />}
+                  {a.coverLetterUrl && <KitRow icon={<FileText />} label="Cover letter PDF" hint="Drive" href={a.coverLetterUrl} />}
+                  {mailto && <KitRow icon={<Send />} label="Open in mail app" href={mailto} />}
+                  {a.toEmail && (
+                    <p className="px-3 pt-2 pb-1 text-xs text-slate-500">
+                      To {a.toName ? `${a.toName} · ` : ""}
+                      <span className="select-all">{a.toEmail}</span>
+                    </p>
+                  )}
+                </div>
+              ) : (
+                <p className="px-3 pt-1 pb-3 text-[13px] text-slate-500">No kit for this job (score below the review threshold). You can still open the posting.</p>
+              )}
+              {(isApplied || isDone) && postingUrl && (
+                <div className="border-t border-slate-100 pt-1">
+                  <KitRow icon={<ExternalLink />} label="Open posting" href={postingUrl} />
+                </div>
+              )}
+            </Panel>
+
+            {(isApplied || isDone) && (
+              <Panel>
+                <PanelHeader title="Timeline" />
+                <div className="px-5 pb-5">
+                  <Timeline job={job} now={now} />
+                  {isApplied && (
+                    <div className="mt-5 grid grid-cols-3 gap-2 border-t border-slate-100 pt-4">
+                      {(
+                        [
+                          { action: "interview", label: "Interview", status: "Interview" },
+                          { action: "offer", label: "Offer", status: "Offer" },
+                          { action: "rejected", label: "Rejected", status: "Rejected" },
+                        ] as const
+                      ).map((b) => {
+                        const current = job.status === b.status;
+                        return (
+                          <Button
+                            key={b.action}
+                            variant="outline"
+                            aria-pressed={current}
+                            disabled={current || pending(b.action)}
+                            className={cn(
+                              "h-9 disabled:opacity-100",
+                              current && "border-emerald-200 bg-emerald-50 text-emerald-700",
+                              b.action === "rejected" && !current && "text-rose-600 hover:text-rose-700",
+                            )}
+                            onClick={() => act(b.action)}
+                          >
+                            {current && <Check />}
+                            {b.label}
+                          </Button>
+                        );
+                      })}
+                    </div>
+                  )}
+                  {isDone && (
+                    <Button variant="outline" className="mt-5 h-9 w-full" disabled={pending("reopen")} onClick={() => act("reopen")}>
+                      <Undo2 />
+                      Reopen
+                    </Button>
+                  )}
+                </div>
+              </Panel>
+            )}
+
+            <Panel>
+              <PanelHeader title="Notes" description={job.notes ? undefined : "Only you see these."} className="pb-3" />
+              <div className="px-5 pb-5">
+                <NotesEditor key={job.id} job={job} onSaved={res.setData} />
+              </div>
+            </Panel>
+
+            {!isDone && (
+              <Button
+                variant="ghost"
+                className="w-full text-slate-500 hover:text-rose-600"
+                disabled={pending("not_interested")}
+                onClick={() => act("not_interested", true)}
+              >
+                <Ban />
+                Not interested
               </Button>
             )}
-          </Card>
-        </>
-      )}
+          </aside>
 
-      {/* Apply kit */}
-      <SectionTitle>Apply kit</SectionTitle>
-      {a ? (
-        <div className="grid grid-cols-2 gap-2">
-          {!showActionBar && postingUrl && (
-            <a href={postingUrl} target="_blank" rel="noopener noreferrer" className={buttonClass("secondary", "lg", "col-span-2")}>
-              <ExternalLink size={18} aria-hidden />
-              Open posting
-            </a>
-          )}
-          {a.coverLetterUrl && (
-            <a href={a.coverLetterUrl} target="_blank" rel="noopener noreferrer" className={buttonClass("secondary", "lg", "col-span-2 sm:col-span-1")}>
-              <FileText size={18} aria-hidden />
-              Cover letter PDF
-            </a>
-          )}
-          {a.coverLetterText && (
-            <Button size="lg" className={a.coverLetterUrl ? "col-span-2 sm:col-span-1" : "col-span-2"} onClick={() => copy(a.coverLetterText, "Cover letter")}>
-              <Copy size={18} aria-hidden />
-              Copy cover letter
-            </Button>
-          )}
-          {emailText && (
-            <Button size="lg" className={mailto ? "" : "col-span-2"} onClick={() => copy(emailText, "Email")}>
-              <Mail size={18} aria-hidden />
-              Copy email
-            </Button>
-          )}
-          {mailto && (
-            <a href={mailto} className={buttonClass("secondary", "lg")}>
-              <Send size={18} aria-hidden />
-              Mail app
-            </a>
-          )}
-          {a.toEmail && (
-            <p className="col-span-2 text-xs text-muted">
-              To: {a.toName ? `${a.toName} · ` : ""}
-              <span className="select-all">{a.toEmail}</span>
-              {a.language && ` · ${a.language.toUpperCase()}`}
-            </p>
-          )}
-        </div>
-      ) : (
-        <Card className="p-4">
-          <p className="text-sm text-muted">No kit for this job (score below the review threshold). You can still open the posting.</p>
-          {!showActionBar && postingUrl && (
-            <a href={postingUrl} target="_blank" rel="noopener noreferrer" className={buttonClass("secondary", "md", "mt-3 w-full")}>
-              <ExternalLink size={18} aria-hidden />
-              Open posting
-            </a>
-          )}
-        </Card>
-      )}
-
-      {/* Details */}
-      <SectionTitle>Details</SectionTitle>
-      <div className="space-y-2">
-        {job.description && (
-          <Collapsible title="Job description">
-            <div className="max-h-[60vh] overflow-y-auto whitespace-pre-line text-sm leading-relaxed">{job.description}</div>
-            {job.url && (
-              <a href={job.url} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-accent-ink hover:underline">
-                Original posting <ExternalLink size={14} aria-hidden />
-              </a>
+          {/* Details */}
+          <div className="space-y-5 lg:col-start-1 lg:row-start-2 lg:space-y-6">
+            {(job.scoreReasons || a?.checks) && (
+              <Panel>
+                <PanelHeader title="Why it matches" description="The AI's reading of the posting against your profile." />
+                <div className="space-y-3 px-5 pb-5">
+                  {job.scoreReasons && <p className="text-sm leading-relaxed whitespace-pre-line text-slate-700">{job.scoreReasons}</p>}
+                  {a?.checks && (
+                    <p className="flex gap-2 rounded-xl bg-slate-50 px-3 py-2.5 text-[13px] text-slate-600">
+                      <Info className="mt-0.5 size-4 shrink-0 text-slate-400" aria-hidden />
+                      <span>Not auto-sent because: {a.checks}</span>
+                    </p>
+                  )}
+                </div>
+              </Panel>
             )}
-          </Collapsible>
-        )}
-        {a?.coverLetterText && (
-          <Collapsible title="Cover letter text">
-            <div className="max-h-[60vh] overflow-y-auto whitespace-pre-line text-sm leading-relaxed">{a.coverLetterText}</div>
-          </Collapsible>
-        )}
-        <Collapsible title={job.notes ? "Notes ✎" : "Notes"} defaultOpen={!!job.notes}>
-          <NotesEditor key={job.id} job={job} onSaved={res.setData} />
-        </Collapsible>
-      </div>
-
-      {!isDone && (
-        <div className="mt-6">
-          <Button
-            variant="ghost"
-            className="w-full text-muted"
-            busy={busy === "not_interested"}
-            onClick={() =>
-              act("not_interested", {
-                confirm: `Not interested in "${job.title}" at ${job.company}?${isQueued ? " The queued email is cancelled too." : ""}`,
-                leave: true,
-                ok: "Moved to archive",
-              })
-            }
-          >
-            <Ban size={18} aria-hidden />
-            Not interested
-          </Button>
-        </div>
-      )}
-
-      <p className="mt-4 text-center text-xs text-muted">
-        <Link href="/explore" className="hover:underline">
-          Explore more jobs
-        </Link>
-      </p>
-
-      {/* Sticky primary actions (thumb zone) */}
-      {showActionBar && (
-        <div className="action-bar fixed inset-x-0 z-20 border-t border-line bg-surface/95 backdrop-blur md:left-60">
-          <div className="mx-auto grid max-w-[720px] grid-cols-2 gap-2 px-4 py-3 md:pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-            {postingUrl ? (
-              <a href={postingUrl} target="_blank" rel="noopener noreferrer" className={buttonClass("secondary", "bar")}>
-                <ExternalLink size={18} aria-hidden />
-                Open posting
-              </a>
-            ) : (
-              <span />
+            {job.description && (
+              <Panel>
+                <PanelHeader
+                  title="Job description"
+                  action={
+                    job.url ? (
+                      <a href={job.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-[13px] font-medium text-indigo-600 hover:text-indigo-700">
+                        Original <ExternalLink className="size-3.5" aria-hidden />
+                      </a>
+                    ) : undefined
+                  }
+                />
+                <div className="px-5 pb-5">
+                  <LongText text={job.description} />
+                </div>
+              </Panel>
             )}
-            {isQueued ? (
-              <Button size="bar" variant="danger" busy={busy === "cancel"} onClick={cancelEmail}>
-                <X size={18} aria-hidden />
-                Cancel email
-              </Button>
-            ) : (
-              <Button size="bar" variant="primary" busy={busy === "applied"} onClick={() => act("applied", { leave: true, ok: "Marked as applied ✓" })}>
-                <Check size={18} aria-hidden />
-                Mark as applied
-              </Button>
+            {a?.coverLetterText && (
+              <Panel>
+                <PanelHeader
+                  title="Cover letter"
+                  description={a.language === "fr" ? "French" : "English"}
+                  action={
+                    <Button variant="outline" size="sm" onClick={() => copy(a.coverLetterText, "Cover letter")}>
+                      <Copy />
+                      Copy
+                    </Button>
+                  }
+                />
+                <div className="px-5 pb-5">
+                  <LongText text={a.coverLetterText} lines="max-h-56" />
+                </div>
+              </Panel>
             )}
           </div>
         </div>
+      </Page>
+
+      {/* Phones: sticky primary actions in the thumb zone */}
+      {showActionBar && (
+        <div className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-slate-200/70 bg-white/85 backdrop-blur-xl md:hidden">
+          <div className="grid grid-cols-2 gap-2 px-4 py-3">{primaryButtons}</div>
+        </div>
       )}
-    </Page>
+    </>
   );
 }

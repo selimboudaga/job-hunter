@@ -4,6 +4,6 @@ import { json } from '@/lib/server/http';
 import { getStats } from '@/lib/server/jobs';
 
 /** GET /api/stats -> Stats */
-export async function GET(req: Request): Promise<Response> {
-  return guarded(req, async () => json(await getStats(getStore())));
+export async function GET(): Promise<Response> {
+  return guarded(async () => json(await getStats(getStore())));
 }

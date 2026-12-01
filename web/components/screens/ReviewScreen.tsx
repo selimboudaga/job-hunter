@@ -1,98 +1,78 @@
 "use client";
 
 import Link from "next/link";
-import { FlaskConical, PartyPopper } from "lucide-react";
+import { Check, Inbox, X } from "lucide-react";
 import { api } from "@/lib/api";
+import { Button } from "@/components/ui/button";
 import { useAppState, visibleJobs } from "../AppState";
-import { useLoad } from "../hooks";
-import { JobCard } from "../JobCard";
-import { Page, PageHeader } from "../PageHeader";
-import { buttonClass, Chip, EmptyState, ErrorState, ListSkeleton, RefreshButton, Skeleton, cx } from "../ui";
-
-function StatTile({ label, value, href, tone }: { label: string; value: number | undefined; href: string; tone?: "good" | "warn" | "accent" }) {
-  return (
-    <Link
-      href={href}
-      className="flex flex-col rounded-xl border border-line bg-surface px-3 py-2.5 shadow-card transition-colors hover:border-accent/40"
-    >
-      {value === undefined ? (
-        <Skeleton className="h-7 w-8" />
-      ) : (
-        <span
-          className={cx(
-            "text-2xl font-semibold tabular-nums",
-            tone === "good" && value > 0 && "text-good",
-            tone === "warn" && value > 0 && "text-warn",
-            tone === "accent" && value > 0 && "text-accent-ink",
-          )}
-        >
-          {value}
-        </span>
-      )}
-      <span className="text-xs text-muted">{label}</span>
-    </Link>
-  );
-}
+import { EmptyState, ErrorState, ListSkeleton, Panel } from "../common";
+import { useLoad, useNow } from "../hooks";
+import { JobList, RowAction } from "../jobs/JobList";
+import { useJobActions } from "../jobs/useJobActions";
+import { Page, PageHeader, RefreshButton } from "../shell/PageHeader";
 
 export function ReviewScreen() {
   const { stats, refreshStats, hidden } = useAppState();
   const list = useLoad(() => api.jobs("review"), "review");
   const jobs = visibleJobs(list.data, hidden, list.fetchedAt);
+  const now = useNow(60_000);
+  const { run, isBusy } = useJobActions();
 
-  const refresh = () => {
-    list.reload();
-    refreshStats();
-  };
+  const subtitle = jobs
+    ? jobs.length
+      ? `${jobs.length} apply kit${jobs.length === 1 ? "" : "s"} ready, best match first${stats?.counts.newToday ? ` · ${stats.counts.newToday} new today` : ""}`
+      : "All caught up"
+    : "Loading…";
 
   return (
-    <Page>
+    <>
       <PageHeader
         title="To apply"
-        subtitle={jobs ? (jobs.length ? `${jobs.length} kit${jobs.length === 1 ? "" : "s"} ready, best first` : "All caught up") : "Loading…"}
-        actions={<RefreshButton onClick={refresh} spinning={list.loading && !!list.data} />}
+        subtitle={subtitle}
+        actions={
+          <RefreshButton
+            onClick={() => {
+              list.reload();
+              refreshStats();
+            }}
+            spinning={list.loading && !!list.data}
+          />
+        }
       />
-
-      {stats?.dryRun && (
-        <Link href="/settings" className="mb-3 flex items-center gap-2 rounded-xl bg-warn-soft px-3 py-2.5 text-sm text-warn">
-          <FlaskConical size={18} aria-hidden className="shrink-0" />
-          <span>
-            <strong className="font-semibold">Dry run is ON</strong> — nothing is emailed.
-          </span>
-        </Link>
-      )}
-
-      <div className="mb-5 grid grid-cols-4 gap-2">
-        <StatTile label="To apply" value={stats?.counts.review} href="/" tone="accent" />
-        <StatTile label="Queued" value={stats?.counts.queued} href="/queued" tone="warn" />
-        <StatTile label="Applied" value={stats?.counts.applied} href="/applied" />
-        <StatTile label="Replies" value={stats?.counts.replied} href="/applied" tone="good" />
-      </div>
-
-      {list.error && (!list.data || list.stale) ? (
-        <ErrorState message={list.error} onRetry={list.reload} />
-      ) : !jobs ? (
-        <ListSkeleton />
-      ) : jobs.length === 0 ? (
-        <EmptyState icon={<PartyPopper size={26} aria-hidden />} title="Nothing to apply to right now" text="New kits show up after each run (06:00, 11:00, 15:00, 19:00). Take a break.">
-          <Link href="/explore" className={buttonClass("secondary", "md")}>
-            Explore other jobs
-          </Link>
-        </EmptyState>
-      ) : (
-        <ul className="space-y-3">
-          {jobs.map((j) => (
-            <li key={j.id}>
-              <JobCard job={j} />
-            </li>
-          ))}
-        </ul>
-      )}
-
-      {stats && stats.counts.newToday > 0 && jobs && jobs.length > 0 && (
-        <p className="mt-4 text-center text-xs text-muted">
-          <Chip tone="accent">{stats.counts.newToday} new</Chip> in the last 24 h
-        </p>
-      )}
-    </Page>
+      <Page>
+        <Panel className="overflow-hidden">
+          {list.error && (!list.data || list.stale) ? (
+            <ErrorState message={list.error} onRetry={list.reload} />
+          ) : !jobs ? (
+            <ListSkeleton />
+          ) : jobs.length === 0 ? (
+            <EmptyState icon={<Inbox />} title="Nothing to apply to right now" text="New kits arrive after each run (06:00, 11:00, 15:00, 19:00 Tunis time).">
+              <Button asChild variant="outline">
+                <Link href="/explore">Explore other jobs</Link>
+              </Button>
+            </EmptyState>
+          ) : (
+            <JobList
+              jobs={jobs}
+              variant="review"
+              now={now}
+              actions={(j) => (
+                <>
+                  <RowAction label="Mark as applied" tone="primary" disabled={isBusy(j.id, "applied")} onClick={() => run(j, "applied", true)}>
+                    <Check />
+                  </RowAction>
+                  <RowAction label="Not interested" tone="danger" disabled={isBusy(j.id, "not_interested")} onClick={() => run(j, "not_interested", true)}>
+                    <X />
+                  </RowAction>
+                </>
+              )}
+            />
+          )}
+        </Panel>
+        {jobs && jobs.length > 0 && (
+          <p className="mt-3 px-1 text-xs text-slate-500">Open a job to copy its cover letter and email, then mark it as applied.</p>
+        )}
+      </Page>
+    </>
   );
 }

@@ -82,10 +82,33 @@ export type ScoreBand = "good" | "mid" | "low" | "none";
 export function scoreBand(score: number | null): ScoreBand {
   if (score === null || Number.isNaN(score)) return "none";
   if (score >= 70) return "good";
-  if (score >= 55) return "mid";
+  if (score >= 50) return "mid"; // config review_threshold (50 since 2026-12-01)
   return "low";
 }
 
 export function plural(n: number, one: string, many = one + "s"): string {
   return `${n} ${n === 1 ? one : many}`;
+}
+
+/** "2026-12-01" (a Tunis calendar day) -> "1 Dec". */
+export function formatDay(day: string, withWeekday = false): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(day);
+  if (!m) return day;
+  const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], 12));
+  return new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", day: "numeric", month: "short", ...(withWeekday ? { weekday: "short" } : {}) }).format(d);
+}
+
+const nf = new Intl.NumberFormat("en-US");
+const compactNf = new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 });
+
+/** 1284 -> "1,284"; with compact: 12900 -> "12.9K" (only from 10,000). */
+export function num(n: number, compact = false): string {
+  return compact && Math.abs(n) >= 10_000 ? compactNf.format(n) : nf.format(n);
+}
+
+/** 0.183 -> "18%", 0.004 -> "0.4%". */
+export function pct(ratio: number): string {
+  if (!Number.isFinite(ratio)) return "–";
+  const v = ratio * 100;
+  return `${v > 0 && v < 1 ? v.toFixed(1) : Math.round(v)}%`;
 }

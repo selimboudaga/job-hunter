@@ -1,63 +1,32 @@
 "use client";
 
-import { useState } from "react";
 import { Clock, X } from "lucide-react";
-import { api, errorMessage } from "@/lib/api";
+import { api } from "@/lib/api";
 import { countdown, formatTunis } from "@/lib/format";
-import type { JobCard as JobCardData } from "@/lib/types";
+import { Button } from "@/components/ui/button";
 import { useAppState, visibleJobs } from "../AppState";
+import { EmptyState, ErrorState, ListSkeleton, Panel } from "../common";
 import { useLoad, useNow } from "../hooks";
-import { JobCard } from "../JobCard";
-import { Page, PageHeader } from "../PageHeader";
-import { useToast } from "../Toast";
-import { Button, EmptyState, ErrorState, ListSkeleton, RefreshButton } from "../ui";
-
-function QueuedFooter({ job, now, onCancel, busy }: { job: JobCardData; now: number; onCancel: () => void; busy: boolean }) {
-  return (
-    <div className="flex items-center gap-3">
-      <Clock size={16} className="shrink-0 text-warn" aria-hidden />
-      <div className="min-w-0 flex-1 text-sm">
-        <span className="font-semibold tabular-nums text-warn">{countdown(job.sendAfter, now)}</span>
-        <span className="text-muted"> · sends {formatTunis(job.sendAfter, now)}</span>
-      </div>
-      <Button size="sm" variant="danger" onClick={onCancel} busy={busy}>
-        <X size={16} aria-hidden />
-        Cancel
-      </Button>
-    </div>
-  );
-}
+import { JobList } from "../jobs/JobList";
+import { useJobActions } from "../jobs/useJobActions";
+import { Page, PageHeader, RefreshButton } from "../shell/PageHeader";
 
 export function QueuedScreen() {
-  const { stats, refreshStats, hidden, hide, unhide } = useAppState();
-  const toast = useToast();
+  const { stats, refreshStats, hidden } = useAppState();
   const list = useLoad(() => api.jobs("queued"), "queued");
   const now = useNow(1000);
-  const [busyId, setBusyId] = useState<string | null>(null);
   const jobs = visibleJobs(list.data, hidden, list.fetchedAt);
+  const { cancelEmail, isBusy } = useJobActions();
 
-  async function cancel(job: JobCardData) {
-    if (!window.confirm(`Cancel the email to ${job.company}? The job goes back to "To apply".`)) return;
-    setBusyId(job.id);
-    hide(job.id);
-    try {
-      await api.cancel(job.id);
-      toast("Email cancelled");
-      refreshStats();
-      list.reload();
-    } catch (e) {
-      unhide(job.id);
-      toast(errorMessage(e), "error");
-    } finally {
-      setBusyId(null);
-    }
-  }
+  const cancel = async (j: { id: string; company: string }) => {
+    if (await cancelEmail(j)) list.reload();
+  };
 
   return (
-    <Page>
+    <>
       <PageHeader
         title="Queued"
-        subtitle={stats?.dryRun ? "Dry run: these will not really be emailed" : "Emails waiting to be sent from Gmail"}
+        subtitle={stats?.dryRun ? "Dry run: these are logged, not emailed" : "Emails waiting to be sent from Gmail"}
         actions={
           <RefreshButton
             onClick={() => {
@@ -68,21 +37,43 @@ export function QueuedScreen() {
           />
         }
       />
-      {list.error && (!list.data || list.stale) ? (
-        <ErrorState message={list.error} onRetry={list.reload} />
-      ) : !jobs ? (
-        <ListSkeleton rows={2} />
-      ) : jobs.length === 0 ? (
-        <EmptyState icon={<Clock size={26} aria-hidden />} title="No emails waiting" text="Auto-send emails appear here with a 2-hour window to cancel them." />
-      ) : (
-        <ul className="space-y-3">
-          {jobs.map((j) => (
-            <li key={j.id}>
-              <JobCard job={j} footer={<QueuedFooter job={j} now={now} busy={busyId === j.id} onCancel={() => cancel(j)} />} />
-            </li>
-          ))}
-        </ul>
-      )}
-    </Page>
+      <Page>
+        <Panel className="overflow-hidden">
+          {list.error && (!list.data || list.stale) ? (
+            <ErrorState message={list.error} onRetry={list.reload} />
+          ) : !jobs ? (
+            <ListSkeleton rows={2} />
+          ) : jobs.length === 0 ? (
+            <EmptyState icon={<Clock />} title="No emails waiting" text="Auto-send emails show up here with a 2-hour window to cancel them." />
+          ) : (
+            <JobList
+              jobs={jobs}
+              variant="queued"
+              now={now}
+              actionsAlwaysVisible
+              actionsWidth="6rem"
+              actions={(j) => (
+                <Button variant="outline" size="sm" className="text-rose-600 hover:text-rose-700" disabled={isBusy(j.id, "cancel")} onClick={() => cancel(j)}>
+                  <X />
+                  Cancel
+                </Button>
+              )}
+              mobileFooter={(j) => (
+                <div className="flex items-center gap-3 rounded-xl border border-amber-200/80 bg-amber-50/70 px-3 py-2">
+                  <Clock className="size-4 shrink-0 text-amber-600" aria-hidden />
+                  <p className="min-w-0 flex-1 text-[13px]">
+                    <span className="font-semibold text-amber-800 tabular-nums">{countdown(j.sendAfter, now)}</span>
+                    <span className="text-slate-600"> · {formatTunis(j.sendAfter, now)}</span>
+                  </p>
+                  <Button variant="outline" size="sm" className="text-rose-600" disabled={isBusy(j.id, "cancel")} onClick={() => cancel(j)}>
+                    Cancel
+                  </Button>
+                </div>
+              )}
+            />
+          )}
+        </Panel>
+      </Page>
+    </>
   );
 }

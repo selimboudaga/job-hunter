@@ -1,152 +1,149 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/* Light only: `dark:` utilities in shadcn components only apply under a `.dark` ancestor, which never exists. */
+@custom-variant dark (&:is(.dark *));
 
 /*
- * JobHunter design tokens. One accent (blue), status tints only (good / warn / bad / neutral).
- * Light by default, dark via prefers-color-scheme. Use them as Tailwind colors: bg-surface, text-muted,
- * border-line, bg-accent, text-accent-ink, bg-good-soft text-good, ...
+ * JobHunter theme — light only.
+ * Off-white page, translucent white surfaces, slate text, ONE accent (indigo-600).
+ * Status colors only where they mean something: emerald = replied/offer, amber = queued/dry run, rose = rejected/error.
+ * shadcn/ui reads the variables below (bg-background, text-muted-foreground, bg-primary, border-border, ...).
  */
 :root {
-  --bg: #f9fafb; /* gray-50 */
-  --surface: #ffffff;
-  --surface-2: #f3f4f6; /* gray-100 */
-  --line: #e5e7eb; /* gray-200 */
-  --fg: #111827; /* gray-900 */
-  --muted: #6b7280; /* gray-500 */
-
-  --accent: #2563eb; /* blue-600: buttons, active tab */
-  --accent-hover: #1d4ed8;
-  --accent-fg: #ffffff;
-  --accent-ink: #1d4ed8; /* accent used as text */
-  --accent-soft: #eff6ff;
-
-  --good: #15803d;
-  --good-soft: #f0fdf4;
-  --warn: #b45309;
-  --warn-soft: #fffbeb;
-  --bad: #b91c1c;
-  --bad-soft: #fef2f2;
-  --neutral: #4b5563;
-  --neutral-soft: #f3f4f6;
-
-  --shadow: 0 1px 2px rgb(16 24 40 / 0.04), 0 1px 3px rgb(16 24 40 / 0.06);
-  --tabbar-h: 4rem;
   color-scheme: light;
-}
+  --radius: 0.75rem;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #030712; /* gray-950 */
-    --surface: #0f1521;
-    --surface-2: #182030;
-    --line: #232c3b;
-    --fg: #f3f4f6;
-    --muted: #9ca3af;
+  --background: #f7f8fb;
+  --foreground: #0f172a; /* slate-900 */
+  --card: #ffffff;
+  --card-foreground: #0f172a;
+  --popover: #ffffff;
+  --popover-foreground: #0f172a;
+  --primary: #4f46e5; /* indigo-600 */
+  --primary-foreground: #ffffff;
+  --secondary: #f1f5f9; /* slate-100 */
+  --secondary-foreground: #0f172a;
+  --muted: #f1f5f9;
+  --muted-foreground: #64748b; /* slate-500 */
+  --accent: #f1f5f9;
+  --accent-foreground: #0f172a;
+  --destructive: #e11d48; /* rose-600 */
+  --border: #e2e8f0; /* slate-200 */
+  --input: #e2e8f0;
+  --ring: #6366f1; /* indigo-500 */
 
-    --accent: #2563eb;
-    --accent-hover: #3b82f6;
-    --accent-fg: #ffffff;
-    --accent-ink: #60a5fa;
-    --accent-soft: rgb(37 99 235 / 0.16);
+  /* Charts (validated with the dataviz validator, light surface #fff). */
+  --chart-1: #4f46e5; /* accent series */
+  --chart-2: #cbd5e1; /* de-emphasis gray (context series) */
+  --chart-3: #94a3b8; /* below-threshold gray */
+  --chart-4: #059669; /* auto-send band (emerald-600) */
+  --chart-5: #6366f1;
+  --chart-grid: #eef0f4;
+  --chart-axis: #cbd5e1;
 
-    --good: #4ade80;
-    --good-soft: rgb(34 197 94 / 0.13);
-    --warn: #fbbf24;
-    --warn-soft: rgb(245 158 11 / 0.13);
-    --bad: #f87171;
-    --bad-soft: rgb(239 68 68 / 0.13);
-    --neutral: #9ca3af;
-    --neutral-soft: rgb(156 163 175 / 0.13);
+  --sidebar: rgb(255 255 255 / 0.62);
+  --sidebar-foreground: #334155; /* slate-700 */
+  --sidebar-primary: #4f46e5;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: rgb(241 245 249 / 0.9);
+  --sidebar-accent-foreground: #0f172a;
+  --sidebar-border: rgb(226 232 240 / 0.7);
+  --sidebar-ring: #6366f1;
 
-    --shadow: 0 1px 2px rgb(0 0 0 / 0.3);
-    color-scheme: dark;
-  }
+  --tabbar-h: 4rem;
 }
 
 @theme inline {
-  --color-bg: var(--bg);
-  --color-surface: var(--surface);
-  --color-surface-2: var(--surface-2);
-  --color-line: var(--line);
-  --color-fg: var(--fg);
-  --color-muted: var(--muted);
-  --color-accent: var(--accent);
-  --color-accent-hover: var(--accent-hover);
-  --color-accent-fg: var(--accent-fg);
-  --color-accent-ink: var(--accent-ink);
-  --color-accent-soft: var(--accent-soft);
-  --color-good: var(--good);
-  --color-good-soft: var(--good-soft);
-  --color-warn: var(--warn);
-  --color-warn-soft: var(--warn-soft);
-  --color-bad: var(--bad);
-  --color-bad-soft: var(--bad-soft);
-  --color-neutral: var(--neutral);
-  --color-neutral-soft: var(--neutral-soft);
-  --shadow-card: var(--shadow);
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-heading: var(--font-sans);
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
 }
 
-html {
-  -webkit-text-size-adjust: 100%;
-  -webkit-tap-highlight-color: transparent;
+/* Translucent white surface: cards, panels, lists. */
+@utility surface {
+  border-radius: var(--radius-2xl);
+  border: 1px solid rgb(226 232 240 / 0.7);
+  background-color: rgb(255 255 255 / 0.78);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+  box-shadow:
+    0 1px 2px rgb(15 23 42 / 0.03),
+    0 10px 30px -18px rgb(15 23 42 / 0.12);
 }
 
-body {
-  background: var(--bg);
-  color: var(--fg);
-  font-family: var(--font-sans);
-  font-size: 16px;
-}
-
-/* Visible keyboard focus everywhere, invisible for mouse/touch. */
-:where(a, button, input, textarea, select, summary, [role="switch"]):focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-  border-radius: 0.5rem;
-}
-
-.pb-safe {
+@utility pb-safe {
   padding-bottom: env(safe-area-inset-bottom);
 }
-.pt-safe {
+@utility pt-safe {
   padding-top: env(safe-area-inset-top);
 }
 
-/* Space below page content so the mobile tab bar (and an optional sticky action bar) never covers it. */
-.page-bottom-space {
+/* Room under page content so the phone tab bar (and the job page's action bar) never cover it. */
+@utility page-bottom {
   padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 1.5rem);
-}
-.page-bottom-space-actions {
-  padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 6.5rem);
-}
-/* Sticky action bar sits right above the tab bar on phones, at the bottom on desktop. */
-.action-bar {
-  bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
-}
-@media (min-width: 768px) {
-  .page-bottom-space {
-    padding-bottom: 2.5rem;
-  }
-  .page-bottom-space-actions {
-    padding-bottom: 7rem;
-  }
-  .action-bar {
-    bottom: 0;
+  @media (min-width: 768px) {
+    padding-bottom: 3rem;
   }
 }
 
-@keyframes toast-in {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
   }
-  to {
-    opacity: 1;
-    transform: translateY(0);
+  html {
+    @apply font-sans;
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
   }
-}
-.animate-toast-in {
-  animation: toast-in 160ms ease-out;
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

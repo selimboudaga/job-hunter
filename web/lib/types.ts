@@ -17,7 +17,7 @@ export interface JobCard {
   id: string;
   title: string; // cleaned job title from the application when there is one, else the raw posting title
   company: string;
-  location: string; // city, else location_raw
+  location: string; // city, else location_raw; a list of 4+ places is shortened ('Worldwide' if eligibility Worldwide, else 'A, B +12 more')
   workMode: WorkMode;
   score: number | null;
   status: JobStatus;
@@ -119,10 +119,40 @@ export interface JobPatch {
   notes?: string;
 }
 
+/** GET /api/insights — charts and stats. All counts over the whole jobs/applications tabs. */
+export interface Insights {
+  generatedAt: string;
+  thresholds: { review: number; autoSend: number }; // config review_threshold (55) / score_threshold (70)
+  totals: {
+    collected: number; // all job rows (incl. Filtered)
+    passed: number; // status != Filtered
+    scored: number; // score filled
+    kits: number; // jobs with an application row (apply kit or email)
+    applied: number; // jobs with a Sent application, or status Sent/Followed-up/Replied/Interview/Offer — DryRun excluded
+    replied: number; // applied with last_reply_at set, or job status Replied/Interview/Offer
+    interviews: number; // job status Interview or Offer
+    offers: number;
+    responseRate: number; // replied / applied, 0..1 (0 when applied = 0)
+  };
+  /** Fixed order: Collected, Passed filter, Scored by AI, Apply kit, Applied, Replied, Interview. */
+  funnel: Array<{ stage: string; count: number }>;
+  /** Last 30 Tunis days, oldest first, zero-filled. Keyed by created_at (jobs) / sent_at (applied). */
+  daily: Array<{ date: string; collected: number; passed: number; kits: number; applied: number }>;
+  /** 10 buckets: 0–9, 10–19, …, 90–100 (scored jobs). */
+  scoreBuckets: Array<{ from: number; to: number; count: number }>;
+  /** One row per source that has any job, sorted by passed desc then collected desc. */
+  bySource: Array<{ source: string; collected: number; passed: number; kits: number; avgScore: number | null }>;
+  /** Jobs that passed the filter. '' work_mode -> 'Unknown'. */
+  workMode: Array<{ mode: 'Remote' | 'Hybrid' | 'On-site' | 'Unknown'; count: number }>;
+  /** Scored jobs by remote_eligibility ('' -> 'Unknown'), sorted desc. */
+  eligibility: Array<{ label: string; count: number }>;
+  /** Top 8 reasons among Filtered jobs, quoted terms stripped (e.g. 'title contains "senior"' -> 'title contains'). */
+  filterReasons: Array<{ reason: string; count: number }>;
+}
+
 /**
- * API (all JSON; every route except /api/auth/* requires the session cookie, else 401):
- *   POST  /api/auth/login        { passcode } -> 204 + httpOnly cookie (30 days) | 401 | 429 (too many attempts)
- *   POST  /api/auth/logout       -> 204
+ * API (all JSON, no auth — Selim's choice 2026-12-01; pages and API send X-Robots-Tag: noindex):
+ *   GET   /api/insights          -> Insights
  *   GET   /api/jobs?view=&q=&minScore=&limit=   -> { jobs: JobCard[] }
  *   GET   /api/jobs/:id          -> JobDetail | 404
  *   PATCH /api/jobs/:id          JobPatch -> JobDetail

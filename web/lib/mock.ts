@@ -1,8 +1,8 @@
 /**
  * DEV-ONLY fixtures for the UI (loaded by ./api.ts only when NEXT_PUBLIC_MOCK=1). In-memory, resets on reload.
- * Companies are fictional. Auth routes are not mocked (see api.ts).
+ * Companies are fictional.
  */
-import type { ApplicationDetail, JobCard, JobDetail, JobStatus, JobsView, Stats } from "./types";
+import type { ApplicationDetail, Insights, JobCard, JobDetail, JobStatus, JobsView, Stats } from "./types";
 
 const NOW = Date.now();
 const HOUR = 3_600_000;
@@ -282,6 +282,78 @@ const seeds: Seed[] = [
     reasons: "React frontend, remote EMEA.",
     kit: { channel: "manual", sendStatus: "Sent", sentAt: iso(-21 * DAY), lastReplyAt: iso(-3 * DAY), replySnippet: "Unfortunately we have decided to move forward with other candidates." },
   },
+  {
+    id: "j-medina",
+    title: "Backend Developer (NestJS, PostgreSQL)",
+    company: "Medina Logistics",
+    location: "Sousse",
+    workMode: "On-site",
+    score: 82,
+    status: "Review",
+    source: "Keejob",
+    postedDaysAgo: 0,
+    lang: "fr",
+    reasons: "NestJS + PostgreSQL backend, junior profile, on-site in Sousse. Strong stack match; logistics domain is a plus only.",
+    kit: { applyUrl: "https://example.com/medina/careers/backend", coverLetterUrl: "https://drive.google.com/file/d/mock-medina/view", language: "fr" },
+    hasPdf: true,
+  },
+  {
+    id: "j-verdant",
+    title: "Junior Software Engineer, AI Products",
+    company: "Verdant Labs",
+    location: "Remote (Worldwide)",
+    workMode: "Remote",
+    score: 71,
+    status: "Review",
+    source: "Ashby",
+    postedDaysAgo: 2,
+    salary: "$45k – $60k",
+    remote: "Worldwide",
+    reasons: "LLM application work in TypeScript, entry level. Remote worldwide. Python listed as nice to have.",
+    kit: { applyUrl: "https://example.com/verdant/apply" },
+  },
+  {
+    id: "j-cap-bon",
+    title: "Développeur Full-Stack JavaScript",
+    company: "Cap Bon Systems",
+    location: "Nabeul",
+    workMode: "Hybrid",
+    score: 59,
+    status: "Review",
+    source: "TunisieTravail",
+    postedDaysAgo: 3,
+    lang: "fr",
+    reasons: "Full-stack JS (Express + Vue). Hybrid in Nabeul, outside Sousse/Monastir. Vue instead of React.",
+    kit: { applyUrl: "https://example.com/capbon/jobs/fs", language: "fr" },
+  },
+  {
+    id: "j-quantum",
+    title: "Graduate Engineer, Platform",
+    company: "Quantum Ledger",
+    location: "Remote (EMEA)",
+    workMode: "Remote",
+    score: 52,
+    status: "New",
+    source: "Greenhouse",
+    postedDaysAgo: 5,
+    remote: "EMEA",
+    reasons: "Graduate programme, Go and Kubernetes heavy. Remote EMEA. Weaker stack match.",
+    kit: null,
+  },
+  {
+    id: "j-oasis",
+    title: "Frontend Developer (Angular)",
+    company: "Oasis Telecom",
+    location: "Tunis",
+    workMode: "On-site",
+    score: 48,
+    status: "New",
+    source: "Tanitjobs",
+    postedDaysAgo: 4,
+    lang: "fr",
+    reasons: "Angular frontend, on-site in Tunis. Stack mismatch (React expected).",
+    kit: null,
+  },
 ];
 
 function build(s: Seed): JobDetail {
@@ -401,6 +473,97 @@ function stats(): Stats {
   };
 }
 
+/** Deterministic pseudo-random numbers so the charts look the same on every reload. */
+function rng(seed: number) {
+  let x = seed;
+  return () => {
+    x = (x * 1_103_515_245 + 12_345) % 2_147_483_648;
+    return x / 2_147_483_648;
+  };
+}
+
+function tunisDay(ms: number): string {
+  return new Date(ms + HOUR).toISOString().slice(0, 10);
+}
+
+function insights(): Insights {
+  const r = rng(42);
+  const daily = Array.from({ length: 30 }, (_, i) => {
+    const day = new Date(NOW - (29 - i) * DAY);
+    const weekend = day.getUTCDay() === 0 || day.getUTCDay() === 6;
+    const ramp = i < 4 ? 0.45 : 1; // the pipeline started a month ago
+    const collected = Math.round((weekend ? 22 : 48) * ramp + r() * 26);
+    const passed = Math.round(collected * (0.24 + r() * 0.12));
+    const kits = Math.min(passed, Math.round(r() * 3.2 + (weekend ? 0 : 0.6)));
+    const applied = Math.min(kits + 1, Math.round(r() * 1.6));
+    return { date: tunisDay(day.getTime()), collected, passed, kits, applied };
+  });
+  const sum = (k: "collected" | "passed" | "kits" | "applied") => daily.reduce((a, d) => a + d[k], 0);
+  const collected = sum("collected");
+  const passed = sum("passed");
+  const scored = passed - 9;
+  const kits = sum("kits");
+  const applied = Math.max(sum("applied"), 14);
+  const replied = 4;
+  const interviews = 2;
+  const shape = [0.04, 0.07, 0.1, 0.13, 0.17, 0.16, 0.14, 0.11, 0.06, 0.02];
+  const scoreBuckets = shape.map((f, i) => ({ from: i * 10, to: i === 9 ? 100 : i * 10 + 9, count: Math.round(scored * f) }));
+  return {
+    generatedAt: new Date(NOW).toISOString(),
+    thresholds: { review: 50, autoSend: 70 },
+    totals: { collected, passed, scored, kits, applied, replied, interviews, offers: 0, responseRate: replied / applied },
+    funnel: [
+      { stage: "Collected", count: collected },
+      { stage: "Passed filter", count: passed },
+      { stage: "Scored by AI", count: scored },
+      { stage: "Apply kit", count: kits },
+      { stage: "Applied", count: applied },
+      { stage: "Replied", count: replied },
+      { stage: "Interview", count: interviews },
+    ],
+    daily,
+    scoreBuckets,
+    bySource: [
+      { source: "JSearch", collected: 412, passed: 168, kits: 19, avgScore: 51 },
+      { source: "RemoteOK", collected: 1240, passed: 131, kits: 8, avgScore: 44 },
+      { source: "Keejob", collected: 286, passed: 104, kits: 11, avgScore: 49 },
+      { source: "Remotive", collected: 518, passed: 87, kits: 6, avgScore: 46 },
+      { source: "Tanitjobs", collected: 233, passed: 71, kits: 5, avgScore: 47 },
+      { source: "Himalayas", collected: 301, passed: 45, kits: 3, avgScore: 42 },
+      { source: "We Work Remotely", collected: 164, passed: 30, kits: 2, avgScore: 40 },
+      { source: "TunisieTravail", collected: 97, passed: 22, kits: 1, avgScore: 38 },
+      { source: "Gmail alerts", collected: 12, passed: 9, kits: 1, avgScore: 55 },
+      { source: "Emploitic", collected: 41, passed: 0, kits: 0, avgScore: null },
+    ],
+    workMode: [
+      { mode: "Remote", count: Math.round(passed * 0.58) },
+      { mode: "On-site", count: Math.round(passed * 0.24) },
+      { mode: "Hybrid", count: Math.round(passed * 0.11) },
+      { mode: "Unknown", count: Math.round(passed * 0.07) },
+    ],
+    eligibility: [
+      { label: "Worldwide", count: 142 },
+      { label: "Tunisia", count: 131 },
+      { label: "Unknown", count: 97 },
+      { label: "EMEA", count: 88 },
+      { label: "Restricted", count: 61 },
+      { label: "US-only", count: 54 },
+      { label: "EU-only", count: 39 },
+      { label: "MENA", count: 18 },
+    ],
+    filterReasons: [
+      { reason: "title contains", count: 1184 },
+      { reason: "not a software role", count: 702 },
+      { reason: "location outside Tunisia, not remote", count: 391 },
+      { reason: "5+ years required", count: 214 },
+      { reason: "internship", count: 176 },
+      { reason: "US-only remote", count: 98 },
+      { reason: "blacklisted company", count: 22 },
+      { reason: "duplicate posting", count: 17 },
+    ],
+  };
+}
+
 function touch(j: JobDetail, patch: Partial<JobDetail>): JobDetail {
   const next = { ...j, ...patch, updatedAt: new Date().toISOString() };
   db.set(j.id, next);
@@ -416,6 +579,7 @@ export async function mockFetch(method: string, path: string, body?: unknown): P
   const p = url.pathname;
 
   if (p === "/api/stats") return json(200, stats());
+  if (p === "/api/insights") return json(200, insights());
   if (p === "/api/config" && method === "PATCH") {
     dryRun = !!(body as { dryRun?: boolean }).dryRun;
     return json(200, stats());
@@ -431,6 +595,8 @@ export async function mockFetch(method: string, path: string, body?: unknown): P
     if (view === "review" || view === "explore") list.sort((a, b) => (b.score ?? 0) - (a.score ?? 0));
     else if (view === "queued") list.sort((a, b) => a.sendAfter.localeCompare(b.sendAfter));
     else list.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+    const limit = Number(url.searchParams.get("limit") ?? 0);
+    if (limit > 0) list = list.slice(0, limit);
     return json(200, { jobs: list.map(card) });
   }
 

@@ -1,16 +1,22 @@
-import { Suspense } from "react";
 import { AppStateProvider } from "@/components/AppState";
-import { Nav, NavWithPath } from "@/components/Nav";
+import { ConfirmProvider } from "@/components/confirm";
+import { AppSidebar } from "@/components/shell/AppSidebar";
+import { Backdrop } from "@/components/shell/Backdrop";
+import { MobileTabBar } from "@/components/shell/MobileTabBar";
+import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 
-/** Signed-in shell: sidebar (≥md) / bottom tab bar (phones) + centered content. */
+/** App shell: collapsible sidebar (desktop) / off-canvas sheet + bottom tab bar (phones), wide fluid content. */
 export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
     <AppStateProvider>
-      {/* usePathname suspends on routes with runtime params (/jobs/[id]); the fallback is the same nav without a highlighted tab. */}
-      <Suspense fallback={<Nav active={null} />}>
-        <NavWithPath />
-      </Suspense>
-      <main className="md:pl-60">{children}</main>
+      <ConfirmProvider>
+        <Backdrop />
+        <SidebarProvider>
+          <AppSidebar />
+          <SidebarInset className="min-w-0 bg-transparent">{children}</SidebarInset>
+          <MobileTabBar />
+        </SidebarProvider>
+      </ConfirmProvider>
     </AppStateProvider>
   );
 }
