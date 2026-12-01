@@ -225,6 +225,21 @@ test('Tanitjobs alert: "Company - Location" and separate lines, French note', ()
   assert.equal(jobs[0]!.descriptionHtml, 'Offre reçue par une alerte e-mail Tanitjobs (aucune description disponible).');
 });
 
+test('Tanitjobs alert (real 2026-12 format): "title | city", location line, then company', () => {
+  const html =
+    '<p>Voici les dernières offres:</p><p></p>' +
+    '<p><strong><a href="http://www.tanitjobs.com/job/2079918/developpeur-react-sousse/">Développeur React (H/F) – 2 ans d\'expérience | Sousse</a></strong><br />Sousse, Sousse, Tunisie<br />EL MAZRAA</p><p></p>' +
+    '<p><strong><a href="http://www.tanitjobs.com/job/2079924/technicien-logistique-h-f-grombalia/">Technicien logistique (H/F)  | Grombalia</a></strong><br />Grombalia, Nabeul, Tunisie<br />AMAL BATIMENT</p>';
+  const jobs = parseAlertEmail(msg('m9', 't9', '"Tanitjobs.com" <contact@tanitjobs.com>', 'Tanitjobs.com: Alerte Emploi', 1, html), looksRelevant);
+  assert.deepEqual(
+    jobs.map((j) => [j.sourceJobId, j.title, j.company, j.location]),
+    [
+      ['tanitjobs:2079918', "Développeur React (H/F) – 2 ans d'expérience", 'EL MAZRAA', 'Sousse, Sousse, Tunisie'],
+      ['tanitjobs:2079924', 'Technicien logistique (H/F)', 'AMAL BATIMENT', 'Grombalia, Nabeul, Tunisie'],
+    ],
+  );
+});
+
 test('generic fallback: dev-looking link titles only, id = sha1 of the URL without query', () => {
   const jobs = parseAlertEmail(msg('m4', 't4', 'Board <alerts@example-board.com>', 'New jobs for you', 2, GENERIC_HTML), looksRelevant);
   assert.equal(jobs.length, 1);

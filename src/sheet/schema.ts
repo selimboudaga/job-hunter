@@ -265,7 +265,7 @@ export const CONFIG_DEFAULTS: readonly ConfigEntry[] = [
   { key: 'watchlist_ashby', type: 'list', value: '', description: 'Ashby board names to check every run.' },
   // scoring
   { key: 'score_threshold', type: 'number', value: '70', description: 'Minimum AI score for auto-send (only for postings that give an email).' },
-  { key: 'review_threshold', type: 'number', value: '55', description: 'Minimum AI score for an apply kit (cover letter PDF + texts + link) and status Review.' },
+  { key: 'review_threshold', type: 'number', value: '50', description: 'Minimum AI score for an apply kit (cover letter PDF + texts + link) and status Review.' },
   { key: 'auto_send_cities', type: 'list', value: 'Sousse, Monastir', description: 'On-site/hybrid jobs are auto-sent only in these cities (remote jobs: anywhere). Elsewhere: apply kit only.' },
   { key: 'contact_phone', type: 'string', value: '+216 93 390 222', description: 'Phone number written in letters and emails.' },
   { key: 'contact_email', type: 'string', value: 'selim8boudaga@gmail.com', description: 'Email written in the cover letter header.' },

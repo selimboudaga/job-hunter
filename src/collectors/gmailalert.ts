@@ -254,6 +254,11 @@ function readCard($: CheerioAPI, g: Group, idOf: Map<Element, string>): CardData
     // Glassdoor cards show the company above the title
     company = before.at(-1) ?? '';
     location = looksLikeLocation(after[0] ?? '') ? after[0]! : '';
+  } else if (g.link.provider === 'Tanitjobs' && /^[^,]+,\s*[^,]+,\s*Tunisie$/i.test(after[0] ?? '') && !/\s[-–|]\s/.test(after[0]!)) {
+    // Tanitjobs: "<title> | <city>", then "<city>, <governorate>, Tunisie", then the company
+    title = title.replace(/\s+\|\s+[^|]+$/, '');
+    location = after[0]!;
+    company = after[1] ?? '';
   } else {
     const first = after[0] ?? '';
     const parts = first.split(/\s+[·•|]\s+/).map(cleanText).filter((p) => p && !isBadge(p));

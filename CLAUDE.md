@@ -70,7 +70,7 @@ Every run logs per-source counts to `source_health`; alert if a source returns 0
 
 ## Applying (decided by Selim 2026-12-01)
 - Email-apply postings are rare (0 of the first 120 scored jobs), so auto-send is not the main channel. Every job with
-  score ≥ `review_threshold` (55) gets an **apply kit** (cleaned title, cover letter text + PDF in Drive, email text, link)
+  score ≥ `review_threshold` (50, lowered from 55 by Selim 2026-12-01) gets an **apply kit** (cleaned title, cover letter text + PDF in Drive, email text, link)
   and status `Review`: Selim applies by hand in ~2 minutes. Auto-send stays for email postings with score ≥ `score_threshold` (70).
 - On-site/hybrid jobs outside Sousse/Monastir are never auto-sent (kit only).
 - LinkedIn/Indeed job alerts forwarded to Gmail (label `jobs/raw`) become a source in step 5.
