@@ -67,12 +67,16 @@ export const LANGUAGES = ['en', 'fr'] as const;
 export const JOB_LANGUAGES = ['en', 'fr', 'other'] as const;
 export const LLM_PROVIDERS = ['claude', 'gemini'] as const;
 export const APPLY_METHODS = ['email', 'form', 'portal', 'linkedin'] as const;
-/** Manual = apply kit ready, Selim applies himself (portal/form) or sends the prepared email himself. */
-export const SEND_STATUSES = ['Pending', 'Sent', 'Failed', 'Cancelled', 'DryRun', 'Manual'] as const;
+/**
+ * Manual = apply kit ready, Selim applies himself (portal/form) or sends the prepared email himself.
+ * Approval = spontaneous application drafted, waiting for Selim's approval in the app (approve -> Pending -> sent).
+ */
+export const SEND_STATUSES = ['Pending', 'Sent', 'Failed', 'Cancelled', 'DryRun', 'Manual', 'Approval'] as const;
 /** email = auto-send by Apps Script; manual = apply kit; spontaneous = unsolicited application (always approved by Selim). */
 export const APPLY_CHANNELS = ['email', 'manual', 'spontaneous'] as const;
 export type ApplyChannel = (typeof APPLY_CHANNELS)[number];
-export const CONTACT_ORIGINS = ['posting', 'reply', 'manual'] as const;
+/** public = recruitment address published on the company's own website (spontaneous applications; see source_url). */
+export const CONTACT_ORIGINS = ['posting', 'reply', 'manual', 'public'] as const;
 export const CONFIG_TYPES = ['string', 'number', 'boolean', 'list', 'time', 'date'] as const;
 
 export type JobStatus = (typeof JOB_STATUSES)[number];
@@ -189,6 +193,8 @@ export const APPLICATIONS: TabDef = {
     { name: 'apply_url', type: 'text', note: 'Where to apply (the posting link).', width: 160 },
     { name: 'cover_letter_text', type: 'longtext', note: 'Cover letter text, ready to paste into a portal form.', width: 300 },
     { name: 'checks', type: 'longtext', note: 'Pre-send checks that failed (empty = all passed). An email is only sent automatically when this is empty.', width: 200 },
+    { name: 'form_answers', type: 'longtext', note: 'Prepared answers for the application form, JSON list [{label, answer, kind, required, note}] (from the CV/profile only).', width: 250 },
+    { name: 'form_source', type: 'text', note: 'Where the form questions came from: greenhouse, lever, ashby, workable, smartrecruiters, html (read from the apply page) or standard (usual questions, form not readable).' },
   ],
 };
 
@@ -205,6 +211,9 @@ export const CONTACTS: TabDef = {
     { name: 'first_job_id', type: 'text', note: 'Job where this contact was first found.' },
     { name: 'last_contacted_at', type: 'datetime', note: 'Last email sent to this contact.' },
     { name: 'notes', type: 'longtext', note: 'Your notes.', width: 200 },
+    { name: 'website', type: 'text', note: 'Company website.', width: 160 },
+    { name: 'city', type: 'text', note: 'City of the company (Sousse, Tunis…).' },
+    { name: 'source_url', type: 'text', note: 'Page where the email is published (origin public). Never use an address that is not published by the company.', width: 160 },
   ],
 };
 
@@ -277,8 +286,12 @@ export const CONFIG_DEFAULTS: readonly ConfigEntry[] = [
   { key: 'gemini_model', type: 'string', value: 'gemini-3.5-flash-lite', description: 'Gemini model used if Claude fails (needs GEMINI_API_KEY). gemini-2.5-flash was retired on 2026-12-01.' },
   { key: 'score_max_jobs_per_run', type: 'number', value: '150', description: 'Max jobs scored per run (cost and time guard). The rest are scored next run.' },
   // sending
-  { key: 'dry_run', type: 'boolean', value: 'TRUE', description: 'TRUE = prepare emails but never send them (send_status DryRun). Switch to FALSE yourself after checking the first 3 days.' },
+  { key: 'dry_run', type: 'boolean', value: 'FALSE', description: 'TRUE = prepare emails but never send them (send_status DryRun). Switch to FALSE yourself after checking the first 3 days.' },
   { key: 'daily_cap', type: 'number', value: '8', description: 'Max emails sent per day.' },
+  { key: 'spontaneous_daily_cap', type: 'number', value: '10', description: 'Max spontaneous applications sent per day (only those you approved in the app).' },
+  { key: 'spontaneous_cooldown_days', type: 'number', value: '90', description: 'Max 1 spontaneous application per company in this many days.' },
+  { key: 'form_salary_expectation', type: 'string', value: '', description: 'Salary expectation used in form answers (e.g. "2,500 TND net/month" or "€2,000/month remote"). Empty = "open to discussion" answer.' },
+  { key: 'form_notice_period', type: 'string', value: 'Available immediately', description: 'Availability / notice period used in form answers.' },
   { key: 'company_cooldown_days', type: 'number', value: '30', description: 'Max 1 application per company in this many days.' },
   { key: 'cancel_window_hours', type: 'number', value: '2', description: 'Hours you have to cancel a queued email from the UI.' },
   { key: 'send_delay_min_minutes', type: 'number', value: '5', description: 'Random delay before sending: minimum.' },

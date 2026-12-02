@@ -10,7 +10,7 @@ export type JobStatus =
 
 export type WorkMode = 'Remote' | 'Hybrid' | 'On-site' | '';
 export type Channel = 'email' | 'manual' | 'spontaneous';
-export type SendStatus = 'Pending' | 'Sent' | 'Failed' | 'Cancelled' | 'DryRun' | 'Manual' | '';
+export type SendStatus = 'Pending' | 'Sent' | 'Failed' | 'Cancelled' | 'DryRun' | 'Manual' | 'Approval' | '';
 
 /** List item (cards). */
 export interface JobCard {
@@ -30,6 +30,15 @@ export interface JobCard {
   channel: Channel | '';
   sendAfter: string; // queued emails only, else ''
   lastReplyAt: string; // '' if none
+}
+
+/** One prepared answer for an application form field (applications.form_answers). Written only from CV/profile facts. */
+export interface FormAnswer {
+  label: string; // the form's question/field label, as shown on the form
+  answer: string; // ready to paste; '' for file fields (note says which file)
+  kind: 'text' | 'long' | 'choice' | 'number' | 'date' | 'link' | 'file';
+  required: boolean;
+  note: string; // e.g. 'upload cv_en.pdf', 'pick: Yes', '' if none
 }
 
 export interface ApplicationDetail {
@@ -54,6 +63,8 @@ export interface ApplicationDetail {
   replySnippet: string;
   checks: string; // failed pre-send checks, '' = all passed
   error: string;
+  formAnswers: FormAnswer[]; // [] if not prepared yet
+  formSource: string; // greenhouse | lever | ashby | workable | smartrecruiters | html | standard | ''
 }
 
 export interface JobDetail extends JobCard {
@@ -91,6 +102,7 @@ export interface Stats {
     interview: number;
     offer: number;
     newToday: number; // kits created in the last 24 h
+    approval: number; // spontaneous applications waiting for Selim's approval
   };
   dryRun: boolean;
   lastRunAt: string; // '' if no run yet
@@ -150,9 +162,30 @@ export interface Insights {
   filterReasons: Array<{ reason: string; count: number }>;
 }
 
+/** Spontaneous application (applications row with channel 'spontaneous'; target company in the contacts tab). */
+export interface SpontaneousItem {
+  id: string; // applications row id
+  company: string;
+  website: string;
+  city: string;
+  toEmail: string;
+  emailSourceUrl: string; // page where the company publishes this address
+  language: 'en' | 'fr';
+  subject: string;
+  body: string;
+  status: SendStatus; // Approval (waiting for you) | Pending (approved, queued) | Sent | Cancelled (skipped) | Failed
+  queuedAt: string;
+  sentAt: string;
+  lastReplyAt: string;
+  error: string;
+}
+
 /**
  * API (all JSON, no auth — Selim's choice 2026-12-01; pages and API send X-Robots-Tag: noindex):
  *   GET   /api/insights          -> Insights
+ *   GET   /api/spontaneous?status=approval|queued|sent|skipped  -> { items: SpontaneousItem[] }
+ *   POST  /api/spontaneous/approve { ids: string[] } -> { approved: number }  (Approval -> Pending, send_after = next send slot)
+ *   POST  /api/spontaneous/skip    { ids: string[] } -> { skipped: number }   (Approval -> Cancelled)
  *   GET   /api/jobs?view=&q=&minScore=&limit=   -> { jobs: JobCard[] }
  *   GET   /api/jobs/:id          -> JobDetail | 404
  *   PATCH /api/jobs/:id          JobPatch -> JobDetail
