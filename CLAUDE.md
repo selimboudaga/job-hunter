@@ -24,7 +24,8 @@ scores them, and applies automatically when the application is just an email. Bu
 
 ## Architecture (decided)
 ```
-GitHub Actions (cron 4×/day, Tunis time 06/11/15/19)
+GitHub Actions (4×/day, Tunis 06:17/11:17/15:17/19:17; started by Apps Script Dispatch.gs via workflow_dispatch
+  because GitHub's cron never fired for this repo; the cron stays as a backup, a run < 2 h old is never doubled)
   collectors → normalize → dedupe → rule filter → AI score → write Google Sheet
   if apply_method = email AND score ≥ 70 AND checks pass → build email + cover letter PDF → Status "Queued"
 Google Sheet = database (service account via Sheets API)
@@ -79,8 +80,17 @@ Every run logs per-source counts to `source_health`; alert if a source returns 0
 
 ## Auto-send safeguards
 Email address must appear in the posting · score ≥ 70 · all checks pass · max 1 application per company per 30 days ·
-max 8 emails/day · business hours in the company's time zone · random delay · 2-hour cancel window in the UI ·
-dry-run mode for the first 3 days.
+max 8 emails/day · business hours in the company's time zone · random delay · 2-hour cancel window in the UI.
+Dry run turned OFF by Selim on 2026-12-02 (no 3-day dry run: "I want to start applying as quick as possible").
+
+## Decided by Selim 2026-12-02
+- Spontaneous applications become a main channel: Tunisian IT companies' recruitment addresses published on their own
+  websites (contacts tab, origin `public`, `source_url`). Every draft waits for Selim's approval in the app
+  (send_status `Approval` → approve → `Pending` → sent by Apps Script), max `spontaneous_daily_cap` 10/day,
+  1 per company per `spontaneous_cooldown_days` 90.
+- Form answers: for each apply kit, read the real form fields (ATS APIs / apply page) and prepare an answer per field
+  from the CV only (no invented facts), humanized and straight to the point (`applications.form_answers`).
+- LinkedIn: free routes only for now (alert emails + JSearch free quota used fully). Never scrape LinkedIn.
 
 ## Google Sheet tabs
 `jobs`, `applications`, `contacts`, `source_health`, `config` (keywords, threshold, daily cap, blacklist, watchlist, dry_run).

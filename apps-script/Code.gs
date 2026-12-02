@@ -177,8 +177,16 @@ function setupTriggers() {
   Logger.log('Triggers installed: every30Minutes (send + track), dailyDigest at ' + hour + ':00 Tunis time.');
 }
 
-/** Every 30 min: send due emails, then track replies / follow-ups / closing. Never overlaps itself. */
+/**
+ * Every 30 min: start the GitHub pipeline at its daily slots (Dispatch.gs), then send due emails and track
+ * replies / follow-ups / closing. Never overlaps itself. A dispatch failure never blocks sending.
+ */
 function every30Minutes() {
+  try {
+    Logger.log(maybeDispatchPipeline_(new Date()));
+  } catch (e) {
+    Logger.log('Pipeline dispatch failed (retried in 30 min): ' + (e && e.message ? e.message : e));
+  }
   withLock_(function () {
     sendQueued();
     trackApplications();
