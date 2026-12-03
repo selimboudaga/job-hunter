@@ -145,12 +145,52 @@ test('missing or NaN score -> failed', async () => {
 });
 
 test('invented hr_email is removed and apply_method downgraded', async () => {
-  const { res, warnings } = await run({ jobs: [goodEn, { ...goodEn, id: 'job-1', language: 'fr', fit_focus: 'le développement de services backend en TypeScript', hr_email: 'jobs@acme.com', apply_method: 'email' }] });
+  const noEmail = job({ description: 'Nous recherchons un développeur NestJS / React (0-2 ans). Postulez sur notre site.' });
+  const { res, warnings } = await run(
+    { jobs: [goodEn, { ...goodEn, id: 'job-1', language: 'fr', fit_focus: 'le développement de services backend en TypeScript', hr_email: 'jobs@acme.com', apply_method: 'email' }] },
+    [noEmail, jobEn],
+  );
   const s = res.scores.find((x) => x.id === 'job-1')!;
   assert.equal(s.hr_email, '');
   assert.equal(s.apply_method, 'portal');
   assert.doesNotMatch(s.recommended_channel, /jobs@acme\.com/);
   assert.ok(warnings.some((w) => w.includes('hr_email')));
+});
+
+test('invented hr_email is replaced by the address the posting gives for the CV', () => {
+  const v = validateItem({ ...goodFr, hr_email: 'jobs@acme.com' }, job());
+  assert.ok(v.ok);
+  assert.equal(v.score.hr_email, 'rh@acme.tn');
+  assert.equal(v.score.apply_method, 'email');
+});
+
+test('code finds the application email the AI missed (beyond the 3,500 characters it reads)', () => {
+  const long = job({ description: `${'Mission et profil. '.repeat(250)}\nMerci d'envoyer votre CV à l'adresse suivante : recrutement.dev@acme.tn` });
+  const v = validateItem({ ...goodFr, hr_email: '', hr_name: '', greeting: 'Madame, Monsieur,', salutation: 'Madame, Monsieur', apply_method: 'portal', recommended_channel: 'Apply on the job board.' }, long);
+  assert.ok(v.ok);
+  assert.equal(v.score.hr_email, 'recrutement.dev@acme.tn');
+  assert.equal(v.score.apply_method, 'email');
+  assert.equal(v.score.recommended_channel, 'Email your CV to recrutement.dev@acme.tn');
+  assert.ok(v.warnings.some((w) => w.includes('apply_method portal -> email')));
+});
+
+test('accommodation address chosen by the AI is dropped; the portal stays the method', () => {
+  const airbnb = job({
+    language: 'en',
+    description: 'Apply on our careers site. If you need a reasonable accommodation during the process, contact reasonableaccommodations@airbnb.com.',
+  });
+  const v = validateItem({ ...goodEn, id: 'job-1', hr_email: 'reasonableaccommodations@airbnb.com', apply_method: 'email' }, airbnb);
+  assert.ok(v.ok);
+  assert.equal(v.score.hr_email, '');
+  assert.equal(v.score.apply_method, 'portal');
+});
+
+test('a recruiting mailbox without "send your CV" context fills hr_email but does not force the email method', () => {
+  const footer = job({ language: 'en', description: 'Apply through the form below.\n\nAbout us: offices in Sousse and Paris.\nCareers team: careers@acme.tn' });
+  const v = validateItem({ ...goodEn, id: 'job-1', apply_method: 'form', hr_email: '' }, footer);
+  assert.ok(v.ok);
+  assert.equal(v.score.hr_email, 'careers@acme.tn');
+  assert.equal(v.score.apply_method, 'form');
 });
 
 test('hr_email written in the posting is kept (case-insensitive), hr_name not in posting removed', () => {
@@ -277,6 +317,13 @@ test('prompts: user prompt has every id and truncates descriptions; system promp
   for (const p of proofBank()) assert.ok(sys.includes(p.id), p.id);
   for (const band of ['85–100', '70–84', '50–69', '25–49', '0–24']) assert.ok(sys.includes(band), band);
   assert.ok(sys.includes('ISSAT Sousse'));
+  // rubric recalibration (2026-12-02): ranges by minimum, Tunisia floors, Tunis penalty capped, abroad rules unchanged
+  assert.match(sys, /ranges count by their MINIMUM: "2 à 5 ans"/);
+  assert.match(sys, /3 years or less asked \(minimum of the range\) = 55 or more/);
+  assert.match(sys, /adjacent stack \(mobile React Native\/Flutter, PHP\/WordPress web, DevOps\) = 50–65/);
+  assert.match(sys, /Tunis on-site\/hybrid = acceptable: score 5–10 points LOWER/);
+  assert.match(sys, /OUTSIDE Tunisia = not wanted .* = 10 or less/);
+  assert.match(sys, /US-only = 15 or less; EU-only .* = 40 or less/);
 
   const item = (RESPONSE_SCHEMA as { properties: { jobs: { items: { required: string[]; properties: object } } } }).properties.jobs.items;
   assert.deepEqual([...item.required].sort(), Object.keys(item.properties).sort());

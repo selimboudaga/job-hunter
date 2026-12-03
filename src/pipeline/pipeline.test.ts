@@ -96,19 +96,23 @@ test('seniority, role, years, language', () => {
   assert.equal(detectLanguage('Wir suchen einen Entwickler für unser Team und die Entwicklung mit React und der Cloud'), 'other');
 });
 
-test('JSearch rotation', () => {
-  assert.deepEqual(parseSearch('junior full stack developer @ AE'), { query: 'junior full stack developer', country: 'ae' });
-  assert.deepEqual(parseSearch('junior ai engineer @ remote'), { query: 'junior ai engineer' });
-  const all = ['a', 'b', 'c'].map((q) => ({ query: q }));
-  const slot = 6 * 3600 * 1000;
-  const seen = [0, 1, 2, 3].map((i) => pickSearches(all, 1, new Date(i * slot))[0]!.query);
-  assert.deepEqual(seen, ['a', 'b', 'c', 'a']); // each run takes the next search
+test('JSearch rotation (details in src/collectors/jsearch.test.ts)', () => {
+  assert.deepEqual(parseSearch('junior full stack developer @ AE'), { query: 'junior full stack developer', country: 'ae', remote: false });
+  // remote searches use the Tunisian index (JSearch's default country is the US)
+  assert.deepEqual(parseSearch('junior ai engineer @ remote'), { query: 'junior ai engineer', country: 'tn', remote: true });
+  const all = ['a', 'b', 'c'].map((q) => ({ query: q, country: 'tn', remote: false }));
+  // 4 per day = 1 per run: the 06:17, 11:17, 15:17, 19:17 (Tunis) runs take the next search each
+  const seen = ['05:17', '10:17', '14:17', '18:17'].map((hm) => pickSearches(all, 4, new Date(`2026-12-10T${hm}:00Z`))[0]!.query);
+  assert.equal(new Set(seen).size, 3);
+  assert.equal(seen[0], seen[3]);
   assert.equal(pickSearches(all, 0, new Date()).length, 0);
 });
 
 test('filter decisions', () => {
   assert.equal(reason({}), undefined);
   assert.match(reason({ title: 'Senior Full Stack Developer' })!, /senior/);
+  assert.match(reason({ title: 'Sr Java Microservices Developer' })!, /"sr"/); // Workable, 2026-12-03
+  assert.equal(reason({ title: 'SRE-minded Backend Developer' }), undefined); // "sr" only as a whole word
   assert.equal(reason({ title: 'Lead Full Stack Developer' }), undefined); // judged by the AI from the description
   assert.equal(reason({ title: 'Backend Engineer', seniorityHint: 'Senior' }), undefined); // site label alone: AI decides
   assert.equal(reason({ title: 'Tech Lead' }), undefined);

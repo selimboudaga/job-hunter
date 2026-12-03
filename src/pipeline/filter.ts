@@ -17,6 +17,9 @@ const CLEARLY_DEV = termMatcher([
 
 const MAX_REQUIRED_YEARS = 5;
 
+/** "Sr Java Developer": the config term "sr." needs the dot, but "Sr" alone in a title always means senior. */
+const SR_TITLE = termMatcher(['sr']);
+
 /** True if the location names a place (not empty, not only "Remote"/"Hybrid"/"On-site"). */
 function knownPlace(location: string): boolean {
   return fold(location)
@@ -58,7 +61,7 @@ export function buildFilter(cfg: AppConfig): FilterFn {
     if (blacklist.has(job.companyKey)) return 'blacklisted company';
     if (job.language === 'other') return 'posting not in English or French';
 
-    const rejected = titleReject(job.title);
+    const rejected = titleReject(job.title) ?? SR_TITLE(job.title);
     if (rejected) return `title contains "${rejected}"`;
     if (job.seniority === 'Intern') return 'internship';
     // A "Senior" label coming only from the job site (not the title) is not trusted enough to reject:

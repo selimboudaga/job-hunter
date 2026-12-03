@@ -34,6 +34,8 @@ export interface Collector {
   source: Source;
   /** False = skipped this run (e.g. missing API key); not counted as a failure in source_health. */
   enabled?(): boolean;
+  /** False = nothing to read with this config (e.g. empty watchlist): skipped silently, no source_health row. */
+  configured?(cfg: AppConfig): boolean;
   /** Paid/limited quota: skipped in dry runs unless named explicitly with --sources. */
   costly?: boolean;
   collect(ctx: CollectContext): Promise<RawJob[]>;

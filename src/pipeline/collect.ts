@@ -98,6 +98,7 @@ export async function collect(api: sheets_v4.Sheets, spreadsheetId: string, opts
       warnings.push(`${c.source} skipped: not configured (missing API key?)`);
       return false;
     }
+    if (c.configured && !c.configured(cfg)) return false; // e.g. empty watchlist: nothing to check
     if (c.costly && opts.dryRun && !named(c)) {
       warnings.push(`${c.source} skipped in dry run to save its quota (add --sources=${c.source.toLowerCase()} to include it)`);
       return false;

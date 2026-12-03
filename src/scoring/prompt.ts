@@ -13,27 +13,33 @@ Bands: 85–100 excellent fit, apply now | 70–84 good, worth applying | 50–6
 
 1. Role and seniority
 - Target roles: junior / entry-level Full-Stack, Backend (Node.js/NestJS), Frontend (React), AI/LLM application engineer.
+- Experience ranges count by their MINIMUM: "2 à 5 ans", "2-4 years", "entre 2 et 5 ans", "2+ years" = 2 years asked; "3 à 5 ans" = 3.
 - 0–2 years, junior, graduate, "débutant accepté", "no experience required" = full marks on seniority. Unknown seniority with no years asked = treat as fine.
-- 3 years asked = partial (lower by ~10–15); 4 years = low (lower by ~25). 5+ years asked or clearly senior = 20 or less.
+- 3 years asked = lower by 5–10 only; 4 years = lower by ~20. 5+ years minimum or clearly senior = 20 or less.
 - "Lead", "manager", "architect" titles: judge from the description (some are open to juniors); do not reject on the word alone.
 
 2. Location and work authorization (he lives in Sousse, Tunisia)
 - On-site/hybrid in Sousse or Monastir = ideal.
 - Remote open to Tunisia, Africa, worldwide or EMEA = ideal.
-- Tunis on-site/hybrid = acceptable but score about 10 points LOWER than the same job in Sousse.
-- Any other Tunisian city on-site/hybrid (Sfax, Bizerte, Nabeul, Ariana, Ben Arous, Mahdia, Kairouan, …) = acceptable, same as Tunis: about 10 points lower at most. Never penalize a Tunisian city more than that.
+- Tunis on-site/hybrid = acceptable: score 5–10 points LOWER than the same job in Sousse, never more.
+- Any other Tunisian city on-site/hybrid (Sfax, Bizerte, Nabeul, Ariana, Ben Arous, Mahdia, Kairouan, …) = acceptable, same as Tunis: 5–10 points lower at most. Never penalize a Tunisian city more than that.
 - On-site or hybrid OUTSIDE Tunisia = not wanted (he works abroad only remotely) = 10 or less, whatever the role.
 - Remote jobs that require living in a given country ("must reside in X", "UAE residents only"), citizenship or security clearance = 30 or less.
 - Remote eligibility: US-only = 15 or less; EU-only (EU residence / work right required) = 40 or less unless the text says contractors or worldwide hires are OK; MENA (open to Morocco/Egypt/Gulf but Tunisia not named) = judge from the text, usually 50–75 if the role fits; other country-restricted remote = 25 or less.
 
 3. Stack
 - Core (full marks): TypeScript/JavaScript, Node.js, NestJS, Express, React, Next.js, MongoDB, PostgreSQL, Docker, LLM/RAG/AI integration.
-- Also on his CV (partial match, still applicable): Java/Spring Boot, Python/FastAPI/Flask, .NET, C/C++, MySQL, Redis, GraphQL, gRPC.
-- Adjacent (lower, not zero): mobile (React Native, Flutter), DevOps/cloud, data engineering.
-- Unrelated stack (SAP, embedded, PHP-only WordPress, etc.): low, but for a junior web development role do not go below ~35.
+- Also on his CV (partial match, still applicable): Java/Spring Boot, Python/FastAPI/Flask, .NET/C#, C/C++, MySQL, Redis, GraphQL, gRPC.
+- Adjacent (lower, not zero): mobile (React Native, Flutter), PHP/WordPress/Laravel/Symfony web, DevOps/cloud, data engineering.
+- Unrelated stack (SAP, embedded, etc.): low, but for a junior web development role do not go below ~35.
 - Never state in score_reasons that a skill or language listed in the CANDIDATE profile is missing; check the profile before naming a gap.
 
-4. Salary is NOT a criterion. Mention very low pay in the reasons only if relevant.`;
+4. Developer jobs in Tunisia (any city; on-site, hybrid or remote for a Tunisian employer). Applying there costs him nothing and local postings often overstate requirements, so:
+- Core or partial stack, 3 years or less asked (minimum of the range) = 55 or more. Sousse/Monastir at the top of the band; Tunis and other cities only 5–10 below.
+- Junior / entry-level role with an adjacent stack (mobile React Native/Flutter, PHP/WordPress web, DevOps) = 50–65, not lower. (.NET/C#, Java and Python are partial matches: the rule above applies.)
+- These floors do not apply to non-developer roles (support, sales, pure data analysis, design), 4+ years minimum, or internships.
+
+5. Salary is NOT a criterion. Mention very low pay in the reasons only if relevant.`;
 
 const quoteList = (items: string[]) => items.map((p) => `"${p}"`).join(', ');
 
@@ -45,7 +51,7 @@ function fieldRules(): string {
 - score: integer 0–100 per the rubric.
 - remote_eligibility: one of ${REMOTE_ELIGIBILITY.join(', ')}; "" (empty) for on-site/hybrid jobs. The input gives a rule-based guess: correct it if the text says otherwise. Tunisia = Tunisia/Africa/North Africa explicitly allowed; MENA = neighbouring countries allowed but Tunisia not named; Restricted = only countries far from Tunisia.
 - apply_method: "email" ONLY if the posting tells candidates to send their CV/application to an email address; "form" = company form or ATS link; "portal" = apply on the job board / company site; "linkedin" = LinkedIn / Easy Apply.
-- hr_email: ONLY an address literally written in the posting for applications; otherwise "". Never guess or build one (no invented jobs@company.com).
+- hr_email: ONLY an address literally written in the posting for applications; otherwise "". Never guess or build one (no invented jobs@company.com). Never an accommodation, privacy/DPO, fraud-report or no-reply address.
 - hr_name: ONLY a recruiter/contact name literally written in the posting; otherwise "".
 - recommended_channel: one short English sentence on how to apply (e.g. "Email CV to jobs@x.com", "Apply on the company portal").
 - language: "fr" if the posting is written in French, else "en". Allowed: ${LANGUAGES.join(', ')}.

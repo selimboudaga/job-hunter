@@ -6,6 +6,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { APPLY_METHODS, LANGUAGES, REMOTE_ELIGIBILITY } from '../sheet/schema.js';
+import { findApplyEmails, isBlockedEmail } from './email.js';
 import type { JobForScoring, JobScore } from './types.js';
 
 // ---------------------------------------------------------------- templates (read-only, approved by Selim)
@@ -157,12 +158,25 @@ export function validateItem(raw: unknown, job: JobForScoring): ValidateResult {
     warn(`invalid remote_eligibility ${JSON.stringify(r.remote_eligibility)}, using ${JSON.stringify(remote_eligibility)}`);
   }
 
-  // hr_email: must look like an email AND be written in the posting
+  // hr_email: must look like an email AND be written in the posting, and not be an accommodation/privacy/no-reply address
   let hr_email = str(r.hr_email).replace(/^mailto:/i, '');
   if (hr_email && !(EMAIL_RE.test(hr_email) && description.includes(hr_email.toLowerCase()))) {
     warn(`hr_email ${JSON.stringify(hr_email)} not found in the posting, removed`);
     hr_email = '';
   }
+  if (hr_email && isBlockedEmail(hr_email)) {
+    warn(`hr_email ${JSON.stringify(hr_email)} is not an application address, removed`);
+    hr_email = '';
+  }
+  // Code check on the whole posting (the AI sees only its start): an address presented for the CV wins
+  const found = findApplyEmails(job.description);
+  const best = found[0];
+  const aiFound = found.find((f) => f.email.toLowerCase() === hr_email.toLowerCase());
+  if (best && (!hr_email || (best.strong && !aiFound?.strong))) {
+    if (hr_email) warn(`hr_email ${JSON.stringify(hr_email)} replaced by ${JSON.stringify(best.email)} (the posting asks for the CV there)`);
+    hr_email = best.email;
+  }
+  const emailApply = found.some((f) => f.strong && f.email.toLowerCase() === hr_email.toLowerCase());
 
   // apply_method
   let apply_method: JobScore['apply_method'];
@@ -173,6 +187,11 @@ export function validateItem(raw: unknown, job: JobForScoring): ValidateResult {
     warn(`invalid apply_method ${JSON.stringify(r.apply_method)}, using ${apply_method}`);
   }
   let recommended_channel = oneLine(str(r.recommended_channel)).slice(0, MAX_CHANNEL_CHARS);
+  if (emailApply && (apply_method !== 'email' || !recommended_channel.toLowerCase().includes(hr_email.toLowerCase()))) {
+    if (apply_method !== 'email') warn(`apply_method ${apply_method} -> email: the posting asks for the CV at ${hr_email}`);
+    apply_method = 'email';
+    recommended_channel = `Email your CV to ${hr_email}`;
+  }
   if (apply_method === 'email' && !hr_email) {
     apply_method = 'portal';
     recommended_channel = 'Apply on the job board or company site (no email address written in the posting).';
