@@ -21,6 +21,7 @@ import type {
   SourceHealthItem,
   Stats,
   WorkMode,
+  FormAnswer,
 } from '../types';
 import { HttpError } from './http';
 import type { ReadResult, Rec, RowUpdate, SheetStore } from './sheetCore';
@@ -41,9 +42,31 @@ const APP_CARD_COLS = [
 ] as const;
 const APP_DETAIL_COLS = [
   ...APP_CARD_COLS, 'to_email', 'to_name', 'language', 'subject', 'apply_url', 'sent_at', 'followup_due_at',
-  'followed_up_at', 'reply_snippet', 'checks', 'error',
+  'followed_up_at', 'reply_snippet', 'checks', 'error', 'form_source',
 ] as const;
-const APP_LONG_COLS = ['body', 'cover_letter_text'] as const; // read for one row only
+const APP_LONG_COLS = ['body', 'cover_letter_text', 'form_answers'] as const; // read for one row only
+const FORM_KINDS: readonly FormAnswer['kind'][] = ['text', 'long', 'choice', 'number', 'date', 'link', 'file'];
+
+/** applications.form_answers (JSON array written by src/forms); anything malformed is dropped, never thrown. */
+export function parseFormAnswers(raw: string | undefined): FormAnswer[] {
+  if (!raw?.trim()) return [];
+  let data: unknown;
+  try {
+    data = JSON.parse(raw);
+  } catch {
+    return [];
+  }
+  if (!Array.isArray(data)) return [];
+  return data.flatMap((d): FormAnswer[] => {
+    if (!d || typeof d !== 'object') return [];
+    const o = d as Record<string, unknown>;
+    const str = (v: unknown) => (typeof v === 'string' ? v : '');
+    const label = str(o.label).trim();
+    if (!label) return [];
+    const kind = FORM_KINDS.includes(o.kind as FormAnswer['kind']) ? (o.kind as FormAnswer['kind']) : 'text';
+    return [{ label, answer: str(o.answer), kind, required: o.required === true, note: str(o.note) }];
+  });
+}
 
 export const NOTES_MAX = 2000;
 export const VIEWS: readonly JobsView[] = ['review', 'queued', 'applied', 'archive', 'explore'];
@@ -179,6 +202,8 @@ function toApplication(app: Rec, long: Rec | null): ApplicationDetail {
     subject: s(app, 'subject'),
     body: long?.body ?? '',
     coverLetterText: long?.cover_letter_text ?? '',
+    formAnswers: parseFormAnswers(long?.form_answers),
+    formSource: s(app, 'form_source'),
     coverLetterUrl: fileId ? `https://drive.google.com/file/d/${encodeURIComponent(fileId)}/view` : '',
     applyUrl: s(app, 'apply_url'),
     queuedAt: s(app, 'queued_at'),
@@ -360,7 +385,7 @@ function configBool(read: ReadResult, key: string, fallback: boolean): boolean {
 export async function getStats(store: SheetStore, nowMs = Date.now()): Promise<Stats> {
   const read = await store.read({
     jobs: ['status'],
-    applications: ['queued_at'],
+    applications: ['queued_at', 'channel', 'send_status'],
     config: ['value'],
     source_health: ['run_id', 'run_at', 'source', 'fetched', 'new_after_dedupe', 'passed_filter', 'error', 'alert'],
   });
@@ -400,6 +425,7 @@ export async function getStats(store: SheetStore, nowMs = Date.now()): Promise<S
       interview: count('Interview'),
       offer: count('Offer'),
       newToday,
+      approval: read.applications!.rows.filter((a) => s(a, 'channel') === 'spontaneous' && s(a, 'send_status') === 'Approval').length,
     },
     dryRun: configBool(read, 'dry_run', true), // unreadable value: safe side (same as Apps Script)
     lastRunAt: last ? s(last, 'run_at') : '',

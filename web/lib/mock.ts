@@ -32,6 +32,8 @@ function app(partial: Partial<ApplicationDetail>): ApplicationDetail {
     replySnippet: "",
     checks: "",
     error: "",
+    formAnswers: [],
+    formSource: "",
     ...partial,
   };
 }
@@ -457,6 +459,7 @@ function stats(): Stats {
       interview: count("Interview"),
       offer: count("Offer"),
       newToday: 2,
+      approval: 0,
     },
     dryRun,
     lastRunAt: iso(-2 * HOUR - 14 * 60_000),

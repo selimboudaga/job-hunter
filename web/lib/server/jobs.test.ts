@@ -188,7 +188,7 @@ test('cancel: Queued + Pending only', async () => {
 test('stats + dry run toggle', async () => {
   const { sheet, store } = setup();
   const st = await getStats(store, Date.parse('2026-12-01T12:00:00+01:00'));
-  assert.deepEqual(st.counts, { review: 2, queued: 2, applied: 1, replied: 0, interview: 1, offer: 0, newToday: 2 });
+  assert.deepEqual(st.counts, { review: 2, queued: 2, applied: 1, replied: 0, interview: 1, offer: 0, newToday: 2, approval: 0 });
   assert.equal(st.dryRun, true);
   assert.equal(st.lastRunAt, '2026-12-01T06:00:05+01:00');
   assert.deepEqual(st.sources.map((x) => [x.source, x.fetched, x.alert, x.error]), [['Remotive', 12, false, ''], ['Keejob', 0, true, 'timeout']]);
