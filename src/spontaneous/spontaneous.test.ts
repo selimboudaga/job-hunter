@@ -286,17 +286,14 @@ test('buildSpontaneousEmail fills every variable (fr and en), no checks failed',
     const e = buildSpontaneousEmail({ company: 'Acme Software', lang, contact: CONTACT });
     assert.deepEqual(e.checks, [], lang);
     assert.doesNotMatch(e.subject + e.body, /\{\{|\}\}/);
-    assert.match(e.body, /Acme Software/);
     assert.match(e.body, /\+216 93 390 222/);
     assert.match(e.body, /linkedin\.com\/in\/selim/);
-    assert.match(e.subject, lang === 'fr'
-      ? /^Ingénieur logiciel Full-Stack \(NestJS, React, IA\) – Candidature spontanée – Selim Boudagga$/
-      : /^Full-Stack Software Engineer \(NestJS, React, AI\) – Spontaneous application – Selim Boudagga$/);
-    assert.match(e.body, lang === 'fr' ? /^Madame, Monsieur,/ : /^Dear Hiring Manager,/);
-    assert.match(e.body, /WinouRent/);
+    // Selim's own text, verbatim (2026-12-04)
+    assert.equal(e.subject, lang === 'fr' ? 'Candidature spontanée – Développeur Full-Stack' : 'Spontaneous Application – Full-Stack Developer');
+    assert.match(e.body, lang === 'fr' ? /^Bonjour,\n\nJe me permets de vous contacter/ : /^Hello,\n\nI’m reaching out/);
+    assert.match(e.body, lang === 'fr' ? /Curieux, autonome et toujours motivé à apprendre/ : /I'm curious, eager to learn/);
+    assert.match(e.body, lang === 'fr' ? /Bien cordialement,\nSelim Boudagga\n/ : /Best regards,\nSelim Boudagga\n/);
     assert.doesNotMatch(e.subject + e.body, /Sousse|Monastir|based in|basé à/i, 'no location (Selim 2026-12-04)');
-    const words = e.body.split(/\s+/).filter(Boolean).length;
-    assert.ok(words <= 130, `${lang}: ${words} words, keep it short`);
   }
 });
 
@@ -346,7 +343,8 @@ test('runSpontaneous writes Approval drafts (never Pending), once per company, a
   assert.equal(a!.job_title, 'Candidature spontanée');
   assert.equal(a!.queued_at, '2026-12-03T10:00:00+01:00');
   assert.match(a!.subject ?? '', /Candidature spontanée/);
-  assert.match(a!.body ?? '', /rejoindre Alpha Soft\./);
+  assert.match(a!.body ?? '', /^Bonjour,/);
+  assert.match(b!.body ?? '', /^Hello,/);
   assert.equal(b!.language, 'en');
   assert.equal(b!.job_title, 'Spontaneous application');
   assert.ok(rows.every((r) => r.send_status !== 'Pending'));

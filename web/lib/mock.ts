@@ -595,11 +595,9 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 const SPONT_BODY = `Madame, Monsieur,
 
-Ingénieur logiciel Full-Stack diplômé en 2026, je conçois des applications web complètes, de l'API à la mise en production, et je souhaite rejoindre votre équipe.
+Je me permets de vous contacter afin de vous proposer ma candidature spontanée pour un poste de Développeur Full-Stack au sein de votre entreprise.
 
-Pendant mon stage de fin d'études, j'ai construit et mis en production WinouRent, un SaaS multi-tenant : 6 services NestJS/MongoDB, une interface React, une sécurité JWT/OAuth2, un déploiement Docker automatisé pour chaque client et un assistant IA qui répond aux questions métier en langage naturel.
-
-Disponible immédiatement, je serais heureux d'en parler lors d'un court échange. Mon CV est en pièce jointe.
+Vous trouverez mon CV en pièce jointe. Je reste disponible pour échanger avec vous à propos d'une éventuelle opportunité.
 
 Bien cordialement,
 Selim Boudagga`;
@@ -617,7 +615,7 @@ const spontaneous: SpontaneousItem[] = [
   toEmail,
   emailSourceUrl: `https://www.${company.toLowerCase().replace(/\s+/g, "")}.example/contact`,
   language: "fr",
-  subject: "Ingénieur logiciel Full-Stack (NestJS, React, IA) – Candidature spontanée – Selim Boudagga",
+  subject: "Candidature spontanée – Développeur Full-Stack",
   body: SPONT_BODY,
   status: status as SpontaneousItem["status"],
   queuedAt: iso(-3 * HOUR),

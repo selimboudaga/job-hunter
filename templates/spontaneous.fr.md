@@ -1,14 +1,16 @@
-Objet : {{headline}} (NestJS, React, IA) – Candidature spontanée – Selim Boudagga
+Objet : Candidature spontanée – Développeur Full-Stack
 
-Madame, Monsieur,
+Bonjour,
 
-Ingénieur logiciel Full-Stack diplômé en 2026, je conçois des applications web complètes, de l'API à la mise en production, et je souhaite rejoindre {{company}}.
+Je me permets de vous contacter afin de vous proposer ma candidature spontanée pour un poste de Développeur Full-Stack au sein de votre entreprise.
 
-Pendant mon stage de fin d'études, j'ai construit et mis en production WinouRent, un SaaS multi-tenant : 6 services NestJS/MongoDB, une interface React, une sécurité JWT/OAuth2, un déploiement Docker automatisé pour chaque client et un assistant IA qui répond aux questions métier en langage naturel.
+Diplômé en informatique, j'ai eu l'occasion de travailler sur plusieurs projets concrets, notamment le développement d'applications web avec React, Next.js, Node.js et NestJS. J'ai également participé à la conception et au déploiement de solutions complètes, de la réflexion technique jusqu'à leur mise en production.
 
-En cinq stages, dont Proxym IT, j'ai livré du frontend, du backend et des fonctionnalités d'IA. L'une de mes plateformes est utilisée chaque jour par 77 personnes.
+Curieux, autonome et toujours motivé à apprendre, je serais ravi de mettre mes compétences à contribution et de rejoindre votre équipe.
 
-Disponible {{availability}}, je serais heureux d'en parler lors d'un court échange. Mon CV est en pièce jointe.
+Vous trouverez mon CV en pièce jointe. Je reste disponible pour échanger avec vous à propos d'une éventuelle opportunité.
+
+Merci pour votre temps et votre considération.
 
 Bien cordialement,
 Selim Boudagga

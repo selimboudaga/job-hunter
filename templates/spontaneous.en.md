@@ -1,16 +1,18 @@
-Subject: {{headline}} (NestJS, React, AI) – Spontaneous application – Selim Boudagga
+Subject: Spontaneous Application – Full-Stack Developer
 
-Dear Hiring Manager,
+Hello,
 
-I am a Full-Stack Software Engineer (graduated 2026) who builds complete web applications, from the API to production, and I would like to join {{company}}.
+I’m reaching out to express my interest in potential Full-Stack Developer opportunities within your company.
 
-During my final-year internship, I built and shipped WinouRent, a multi-tenant SaaS: 6 NestJS/MongoDB services, a React front end, JWT/OAuth2 security, automated Docker deployment for each client, and an AI assistant that answers business questions in plain language.
+I have a background in software development and hands-on experience building web applications using React, Next.js, Node.js, and NestJS. I've worked on several projects, from technical design and development to deployment and maintenance.
 
-Across five internships, including Proxym IT, I have delivered frontend, backend and AI features. One of my platforms is used daily by 77 people.
+I'm curious, eager to learn, and always looking for new challenges where I can grow and contribute to a team.
 
-I am available {{availability}} and would welcome a short call. My CV is attached.
+I've attached my CV for your consideration and would be happy to discuss any potential opportunities.
 
-Kind regards,
+Thank you for your time.
+
+Best regards,
 Selim Boudagga
 {{phone}}
 {{linkedin_url}}

@@ -88,8 +88,8 @@ Dry run turned OFF by Selim on 2026-12-02 (no 3-day dry run: "I want to start ap
   websites (contacts tab, origin `public`, `source_url`). Every draft waits for Selim's approval in the app
   (send_status `Approval` → approve → `Pending` → sent by Apps Script), max `spontaneous_daily_cap` 10/day,
   1 per company per `spontaneous_cooldown_days` 90.
-  Email text (`templates/spontaneous.{fr,en}.md`, rewritten 2026-12-04 at Selim's request): short, sells his WinouRent work,
-  never mentions his city ("based in Sousse" is checked and blocks the draft). Companies: `data/companies_tn.json`
+  Email text (`templates/spontaneous.{fr,en}.md`): Selim's own wording, verbatim (2026-12-04), do not edit; it names no
+  company and the banned-phrase list does not apply to it. Never mention his city ("based in Sousse" blocks the draft). Companies: `data/companies_tn.json`
   (44 on 2026-12-04), every address read on the company's own site, then `scripts/spontaneous-import.ts`.
 - Form answers: for each apply kit, read the real form fields (ATS APIs / apply page) and prepare an answer per field
   from the CV only (no invented facts), humanized and straight to the point (`applications.form_answers`).
