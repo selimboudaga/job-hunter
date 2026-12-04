@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { normalize } from '../pipeline/normalize.js';
 import { CONFIG_DEFAULTS } from '../sheet/schema.js';
 import { latinPlace, parseSearch, perSlot, pickSearches, runSlot, searchParams, toRawJob, type Search } from './jsearch.js';
 
@@ -114,4 +115,17 @@ test('JSearch: Arabic Tunisian places become Latin names; remote searches mark j
   assert.equal(remote.remote, true);
   assert.equal(remote.location, '');
   assert.equal(toRawJob({ job_id: '', job_title: 'x', employer_name: 'y' }, { query: 'q', country: 'tn', remote: false }), undefined);
+});
+
+test('toRawJob + normalize: null fields from JSearch (employment type, places) do not break the job', () => {
+  const s: Search = { query: 'développeur Sousse', country: 'tn', remote: false };
+  const raw = toRawJob(
+    { job_id: 'x1', job_title: 'Développeur Full Stack', employer_name: 'Acme', job_employment_type: null, job_city: null, job_state: null, job_country: 'TN', job_description: 'React, Node.js' } as unknown as Parameters<typeof toRawJob>[0],
+    s,
+  );
+  assert.ok(raw);
+  assert.equal(raw.employmentType, undefined);
+  const job = normalize(raw);
+  assert.equal(job.title, 'Développeur Full Stack');
+  assert.equal(job.locationRaw, 'Tunisia');
 });

@@ -26,8 +26,9 @@ export function htmlToText(html: string): string {
 }
 
 /** Lowercase, accents removed: "Développeur" -> "developpeur". */
-export function fold(s: string): string {
-  return s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+export function fold(s: string | null | undefined): string {
+  // APIs send null for empty fields (JSearch job_employment_type): treated as ''
+  return (s ?? '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 }
 
 export function truncate(s: string, max: number): string {

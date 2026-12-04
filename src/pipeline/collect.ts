@@ -125,6 +125,7 @@ export async function collect(api: sheets_v4.Sheets, spreadsheetId: string, opts
     let fresh = 0;
     let passed = 0;
     let broken = 0;
+    let brokenWhy = '';
     for (const raw of jobs) {
       const idKey = `${raw.source}|${raw.sourceJobId}`;
       if (seenIds.has(idKey)) continue;
@@ -132,8 +133,9 @@ export async function collect(api: sheets_v4.Sheets, spreadsheetId: string, opts
       let job: NormalizedJob;
       try {
         job = normalize(raw);
-      } catch {
+      } catch (err) {
         broken++;
+        brokenWhy ||= err instanceof Error ? err.message : String(err);
         continue;
       }
       if (seenKeys.has(job.dedupeKey)) continue; // same job already found on another source
@@ -144,7 +146,7 @@ export async function collect(api: sheets_v4.Sheets, spreadsheetId: string, opts
       newJobs.push({ job, status: reason ? 'Filtered' : 'New', reason });
     }
     const zeroStreak = jobs.length === 0 ? (lastStreak.get(c.source) ?? 0) + 1 : 0;
-    const errors = [error, broken ? `${broken} posting(s) could not be read` : ''].filter(Boolean).join('; ');
+    const errors = [error, broken ? `${broken} posting(s) could not be read (first: ${brokenWhy.slice(0, 160)})` : ''].filter(Boolean).join('; ');
     reports.push({
       source: c.source,
       fetched: jobs.length,

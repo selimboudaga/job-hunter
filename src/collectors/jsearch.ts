@@ -26,7 +26,7 @@ interface JSearchJob {
   job_title: string;
   employer_name: string;
   job_publisher?: string;
-  job_employment_type?: string;
+  job_employment_type?: string | null;
   job_apply_link?: string;
   job_google_link?: string;
   job_description?: string;
@@ -191,7 +191,7 @@ export function toRawJob(j: JSearchJob, s: Search): RawJob | undefined {
     postedAt: parseDate(j.job_posted_at_datetime_utc) ?? parseDate(j.job_posted_at_timestamp),
     salary: salary(j),
     descriptionHtml: (j.job_description ?? '').replace(/\n/g, '<br>'),
-    employmentType: j.job_employment_type,
+    employmentType: j.job_employment_type ?? undefined, // null when Google Jobs has none
   };
 }
 
