@@ -289,10 +289,19 @@ test('buildSpontaneousEmail fills every variable (fr and en), no checks failed',
     assert.match(e.body, /Acme Software/);
     assert.match(e.body, /\+216 93 390 222/);
     assert.match(e.body, /linkedin\.com\/in\/selim/);
-    assert.match(e.subject, lang === 'fr' ? /^Candidature spontanée – Ingénieur logiciel Full-Stack – Selim Boudagga$/ : /^Spontaneous application – Full-Stack Software Engineer – Selim Boudagga$/);
+    assert.match(e.subject, lang === 'fr'
+      ? /^Ingénieur logiciel Full-Stack \(NestJS, React, IA\) – Candidature spontanée – Selim Boudagga$/
+      : /^Full-Stack Software Engineer \(NestJS, React, AI\) – Spontaneous application – Selim Boudagga$/);
     assert.match(e.body, lang === 'fr' ? /^Madame, Monsieur,/ : /^Dear Hiring Manager,/);
-    assert.match(e.body, lang === 'fr' ? /WinouRent/ : /WinouRent/);
+    assert.match(e.body, /WinouRent/);
+    assert.doesNotMatch(e.subject + e.body, /Sousse|Monastir|based in|basé à/i, 'no location (Selim 2026-12-04)');
+    const words = e.body.split(/\s+/).filter(Boolean).length;
+    assert.ok(words <= 130, `${lang}: ${words} words, keep it short`);
   }
+});
+
+test('buildSpontaneousEmail: a company named after a city is not a location mention', () => {
+  assert.deepEqual(buildSpontaneousEmail({ company: 'Sousse Soft', lang: 'fr', contact: CONTACT }).checks, []);
 });
 
 test('buildSpontaneousEmail reports missing data instead of drafting', () => {
@@ -336,8 +345,8 @@ test('runSpontaneous writes Approval drafts (never Pending), once per company, a
   assert.equal(a!.cv_variant, 'fr');
   assert.equal(a!.job_title, 'Candidature spontanée');
   assert.equal(a!.queued_at, '2026-12-03T10:00:00+01:00');
-  assert.match(a!.subject ?? '', /^Candidature spontanée/);
-  assert.match(a!.body ?? '', /au sein de Alpha Soft\./);
+  assert.match(a!.subject ?? '', /Candidature spontanée/);
+  assert.match(a!.body ?? '', /rejoindre Alpha Soft\./);
   assert.equal(b!.language, 'en');
   assert.equal(b!.job_title, 'Spontaneous application');
   assert.ok(rows.every((r) => r.send_status !== 'Pending'));

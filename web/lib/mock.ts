@@ -595,9 +595,11 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 const SPONT_BODY = `Madame, Monsieur,
 
-J'ai le plaisir de vous adresser ma candidature spontanée pour un poste d'ingénieur logiciel junior au sein de votre société. Ingénieur logiciel basé à Sousse, diplômé de l'ISSAT Sousse en 2026, je dispose d'une expérience concrète avec Node.js, NestJS, React et TypeScript.
+Ingénieur logiciel Full-Stack diplômé en 2026, je conçois des applications web complètes, de l'API à la mise en production, et je souhaite rejoindre votre équipe.
 
-Vous trouverez ci-joint mon CV.
+Pendant mon stage de fin d'études, j'ai construit et mis en production WinouRent, un SaaS multi-tenant : 6 services NestJS/MongoDB, une interface React, une sécurité JWT/OAuth2, un déploiement Docker automatisé pour chaque client et un assistant IA qui répond aux questions métier en langage naturel.
+
+Disponible immédiatement, je serais heureux d'en parler lors d'un court échange. Mon CV est en pièce jointe.
 
 Bien cordialement,
 Selim Boudagga`;
@@ -615,7 +617,7 @@ const spontaneous: SpontaneousItem[] = [
   toEmail,
   emailSourceUrl: `https://www.${company.toLowerCase().replace(/\s+/g, "")}.example/contact`,
   language: "fr",
-  subject: "Candidature spontanée – Ingénieur logiciel full-stack junior – Selim Boudagga",
+  subject: "Ingénieur logiciel Full-Stack (NestJS, React, IA) – Candidature spontanée – Selim Boudagga",
   body: SPONT_BODY,
   status: status as SpontaneousItem["status"],
   queuedAt: iso(-3 * HOUR),

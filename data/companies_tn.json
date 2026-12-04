@@ -159,6 +159,286 @@
       "generic": true,
       "note": "Software publisher.",
       "language": "fr"
+    },
+    {
+      "name": "Picosoft",
+      "website": "https://www.picosoft.biz",
+      "city": "Ariana",
+      "email": "office@picosoft.biz",
+      "source_url": "https://www.picosoft.biz/",
+      "generic": true,
+      "note": "",
+      "language": "fr"
+    },
+    {
+      "name": "Wevioo",
+      "website": "https://wevioo.com",
+      "city": "Ariana",
+      "email": "contact@wevioo.com",
+      "source_url": "https://wevioo.com/",
+      "generic": true,
+      "note": "Digital services group, Technopark El Ghazala.",
+      "language": "fr"
+    },
+    {
+      "name": "Telnet",
+      "website": "https://groupe-telnet.com",
+      "city": "Tunis",
+      "email": "info@groupe-telnet.net",
+      "source_url": "https://groupe-telnet.com/fr/",
+      "generic": true,
+      "note": "Groupe Telnet: engineering and software.",
+      "language": "fr"
+    },
+    {
+      "name": "Avaxia",
+      "website": "https://www.avaxia-group.com",
+      "city": "Tunis",
+      "email": "contact@avaxia-group.com",
+      "source_url": "https://www.avaxia-group.com/",
+      "generic": true,
+      "note": "",
+      "language": "fr"
+    },
+    {
+      "name": "Olindias",
+      "website": "https://olindias.com",
+      "city": "Monastir",
+      "email": "career@olindias.com",
+      "source_url": "https://olindias.com/",
+      "generic": false,
+      "note": "AI products.",
+      "language": "fr"
+    },
+    {
+      "name": "Cynoia",
+      "website": "https://cynoia.com",
+      "city": "Tunisie",
+      "email": "contact@cynoia.com",
+      "source_url": "https://cynoia.com/about-us",
+      "generic": true,
+      "note": "",
+      "language": "fr"
+    },
+    {
+      "name": "LSK Soft",
+      "website": "https://lsksoft.com",
+      "city": "Tunis",
+      "email": "contact@lsksoft.com",
+      "source_url": "https://lsksoft.com/",
+      "generic": true,
+      "note": "",
+      "language": "fr"
+    },
+    {
+      "name": "Tanit Web",
+      "website": "https://www.tanitweb.com",
+      "city": "Tunis",
+      "email": "contact@tanitweb.com",
+      "source_url": "https://www.tanitweb.com/en/",
+      "generic": true,
+      "note": "",
+      "language": "fr"
+    },
+    {
+      "name": "Hydatis",
+      "website": "https://www.hydatis.com",
+      "city": "Tunis",
+      "email": "contact@hydatis.fr",
+      "source_url": "https://www.hydatis.com/",
+      "generic": true,
+      "note": "",
+      "language": "fr"
+    },
+    {
+      "name": "UTEEK",
+      "website": "https://uteek.net",
+      "city": "Tunis",
+      "email": "contact@uteek.net",
+      "source_url": "https://uteek.net/",
+      "generic": true,
+      "note": "",
+      "language": "fr"
+    },
+    {
+      "name": "Elyadata",
+      "website": "https://www.elyadata.com",
+      "city": "Tunis",
+      "email": "contact@elyadata.com",
+      "source_url": "https://www.elyadata.com/fr",
+      "generic": true,
+      "note": "AI and data.",
+      "language": "fr"
+    },
+    {
+      "name": "Konnect Networks",
+      "website": "https://konnect.network",
+      "city": "Tunis",
+      "email": "contact@konnect.network",
+      "source_url": "https://konnect.network/",
+      "generic": true,
+      "note": "Payments.",
+      "language": "fr"
+    },
+    {
+      "name": "Flouci",
+      "website": "https://flouci.com",
+      "city": "Tunis",
+      "email": "contact@flouci.com",
+      "source_url": "https://flouci.com/fr",
+      "generic": true,
+      "note": "Fintech.",
+      "language": "fr"
+    },
+    {
+      "name": "Data Doit",
+      "website": "https://datadoit.io",
+      "city": "Tunis",
+      "email": "hello@datadoit.io",
+      "source_url": "https://datadoit.io/",
+      "generic": true,
+      "note": "",
+      "language": "fr"
+    },
+    {
+      "name": "Paymee",
+      "website": "https://www.paymee.tn",
+      "city": "Tunis",
+      "email": "contact@paymee.com.tn",
+      "source_url": "https://www.paymee.tn/contact/",
+      "generic": true,
+      "note": "Payments.",
+      "language": "fr"
+    },
+    {
+      "name": "BeeCoders",
+      "website": "https://beecoders.tn",
+      "city": "Bizerte",
+      "email": "admin@beecoders.tn",
+      "source_url": "https://beecoders.tn/",
+      "generic": true,
+      "note": "",
+      "language": "fr"
+    },
+    {
+      "name": "Sys Expert Technology",
+      "website": "https://sys-expert.com",
+      "city": "Tunisie",
+      "email": "contact@sys-expert.com",
+      "source_url": "https://sys-expert.com/",
+      "generic": true,
+      "note": "",
+      "language": "fr"
+    },
+    {
+      "name": "Info Lib",
+      "website": "https://www.infolib.tn",
+      "city": "Sousse",
+      "email": "contact@infolib.tn",
+      "source_url": "https://www.infolib.tn/",
+      "generic": true,
+      "note": "Odoo / custom development.",
+      "language": "fr"
+    },
+    {
+      "name": "Incept",
+      "website": "https://incept.tn",
+      "city": "Sousse",
+      "email": "contact@incept.tn",
+      "source_url": "https://incept.tn/",
+      "generic": true,
+      "note": "AR/VR solutions.",
+      "language": "fr"
+    },
+    {
+      "name": "Softtodo",
+      "website": "https://www.softtodo.com",
+      "city": "Sfax",
+      "email": "contact@softtodo.com",
+      "source_url": "https://www.softtodo.com/de",
+      "generic": true,
+      "note": "",
+      "language": "fr"
+    },
+    {
+      "name": "CISA Informatique",
+      "website": "https://www.cisa-informatique.com",
+      "city": "Sousse",
+      "email": "contact@cisa-informatique.com",
+      "source_url": "https://www.cisa-informatique.com/",
+      "generic": true,
+      "note": "ERP publisher; posted developer jobs in Sousse.",
+      "language": "fr"
+    },
+    {
+      "name": "Codway",
+      "website": "https://codway-it.com",
+      "city": "Tunis",
+      "email": "contact@codway-it.com",
+      "source_url": "https://codway-it.com/",
+      "generic": true,
+      "note": "IT services; posted data jobs in Tunis.",
+      "language": "fr"
+    },
+    {
+      "name": "Arabic AI Voice",
+      "website": "https://www.arabicaivoice.com",
+      "city": "Sfax",
+      "email": "careers@arabicaivoice.com",
+      "source_url": "https://www.arabicaivoice.com/fr/carrieres/",
+      "generic": false,
+      "note": "AI voice; careers address.",
+      "language": "fr"
+    },
+    {
+      "name": "Infraq",
+      "website": "https://www.infraq.tn",
+      "city": "Ariana",
+      "email": "contact@infraq.tn",
+      "source_url": "https://www.infraq.tn/",
+      "generic": true,
+      "note": "IT infrastructure services.",
+      "language": "fr"
+    },
+    {
+      "name": "ITGate",
+      "website": "https://itgate-group.com",
+      "city": "Sousse",
+      "email": "contact@itgate-group.com",
+      "source_url": "https://itgate-group.com/",
+      "generic": true,
+      "note": "",
+      "language": "fr"
+    },
+    {
+      "name": "Xtensus",
+      "website": "https://www.xtensus.com",
+      "city": "Ariana",
+      "email": "contact@xtensus.com",
+      "source_url": "https://www.xtensus.com/contact-us/",
+      "generic": true,
+      "note": "",
+      "language": "fr"
+    },
+    {
+      "name": "Hexastack",
+      "website": "https://hexastack.com",
+      "city": "Tunis",
+      "email": "contact@hexastack.com",
+      "source_url": "https://hexastack.com/",
+      "generic": true,
+      "note": "",
+      "language": "fr"
+    },
+    {
+      "name": "Swiver",
+      "website": "https://swiver.io",
+      "city": "Tunisie",
+      "email": "info@swiver.io",
+      "source_url": "https://swiver.io/",
+      "generic": true,
+      "note": "Invoicing SaaS.",
+      "language": "fr"
     }
   ]
 }

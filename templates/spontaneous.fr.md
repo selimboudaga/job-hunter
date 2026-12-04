@@ -1,14 +1,14 @@
-Objet : Candidature spontanée – {{headline}} – Selim Boudagga
+Objet : {{headline}} (NestJS, React, IA) – Candidature spontanée – Selim Boudagga
 
 Madame, Monsieur,
 
-J'ai le plaisir de vous adresser ma candidature spontanée pour un poste d'ingénieur logiciel junior au sein de {{company}}. Ingénieur logiciel {{location_line}}, diplômé de l'ISSAT Sousse en 2026, je dispose d'une expérience concrète avec {{opening_stack}}.
+Ingénieur logiciel Full-Stack diplômé en 2026, je conçois des applications web complètes, de l'API à la mise en production, et je souhaite rejoindre {{company}}.
 
-Lors de mon stage de fin d'études chez Celestial Wave Digital, {{proof_1}}
+Pendant mon stage de fin d'études, j'ai construit et mis en production WinouRent, un SaaS multi-tenant : 6 services NestJS/MongoDB, une interface React, une sécurité JWT/OAuth2, un déploiement Docker automatisé pour chaque client et un assistant IA qui répond aux questions métier en langage naturel.
 
-Vous trouverez ci-joint mon CV. Disponible {{availability}}, je serais heureux de vous rencontrer afin d'échanger sur ma candidature.
+En cinq stages, dont Proxym IT, j'ai livré du frontend, du backend et des fonctionnalités d'IA. L'une de mes plateformes est utilisée chaque jour par 77 personnes.
 
-Je vous remercie pour l'attention portée à ma candidature.
+Disponible {{availability}}, je serais heureux d'en parler lors d'un court échange. Mon CV est en pièce jointe.
 
 Bien cordialement,
 Selim Boudagga
