@@ -12,7 +12,9 @@
  *     dry_run TRUE  -> DryRun (sent_at now), job Review: nothing is emailed (CV + cover letter are still loaded,
  *                      so a broken link shows up during the dry run)
  *     dry_run FALSE -> sent from Selim's Gmail with the CV (+ cover letter PDF if the posting asked for one) attached;
- *                      application Sent + Gmail ids + followup_due_at, job Sent, contact added/updated
+ *                      application Sent + Gmail ids + followup_due_at, job Sent, contact added/updated.
+ *                      The HTML part ends with his Gmail signature (the one set "for new emails"), in place of the
+ *                      text name/phone/LinkedIn lines it already shows; no signature readable -> plain text as stored.
  *   A per-row error marks that row Failed and the run continues; sendQueued never throws.
  *
  * Duplicate-send guard: right after Gmail accepts a message, its ids are stored in Script Property
@@ -225,8 +227,11 @@ function senderProcess_(app, ctx) {
     return 'dryRun';
   }
 
-  // 7. real send
-  var draft = GmailApp.createDraft(to, subject, body, { name: SENDER_FROM_NAME_, attachments: attachments });
+  // 7. real send (with Selim's Gmail signature when it can be read; plain text signature otherwise)
+  var signed = senderSign_(body, senderSignature_(ctx));
+  var options = { name: SENDER_FROM_NAME_, attachments: attachments };
+  if (signed.html) options.htmlBody = signed.html;
+  var draft = GmailApp.createDraft(to, subject, signed.text, options);
   var message;
   try {
     message = draft.send();
@@ -251,6 +256,65 @@ function senderProcess_(app, ctx) {
   }
   console.log('Sent: to ' + to + ' | "' + subject + '" | ' + names);
   return 'sent';
+}
+
+// ============================================================================================
+// Gmail signature
+// ============================================================================================
+
+/**
+ * Selim's Gmail signature (HTML) for his main address: the one Gmail inserts in NEW emails
+ * (Settings > General > Signature > "For new emails use"). Read once per run with the Gmail advanced service
+ * (already enabled for the follow-ups). '' if there is none or it cannot be read: the email then keeps its
+ * plain text signature.
+ */
+function senderSignature_(ctx) {
+  if (ctx.signature !== undefined) return ctx.signature;
+  ctx.signature = '';
+  try {
+    if (typeof Gmail === 'undefined' || !Gmail.Users || !Gmail.Users.Settings) throw new Error('Gmail advanced service not enabled');
+    var list = Gmail.Users.Settings.SendAs.list('me').sendAs || [];
+    var main = list.filter(function (s) { return s.isPrimary; })[0] || list.filter(function (s) { return s.isDefault; })[0];
+    ctx.signature = main && main.signature ? String(main.signature).trim() : '';
+    if (!ctx.signature) console.warn('No Gmail signature found: emails keep their text signature.');
+  } catch (err) {
+    console.warn('Gmail signature not read (' + senderErr_(err) + '): emails keep their text signature.');
+  }
+  return ctx.signature;
+}
+
+/**
+ * body (plain text ending "<closing>,\nSelim Boudagga\n<phone>\n<linkedin>") + signature HTML ->
+ *   { text: body unchanged, html: body up to the closing line + Gmail-style signature block }.
+ * Lines after the closing are dropped from the HTML only when the signature already shows them
+ * (name / phone digits / link), so no contact detail is ever lost. No signature or no name line -> { text: body, html: '' }.
+ */
+function senderSign_(body, sigHtml) {
+  if (!sigHtml) return { text: body, html: '' };
+  var lines = String(body).replace(/\r\n?/g, '\n').replace(/\s+$/, '').split('\n');
+  var at = -1;
+  for (var i = lines.length - 1; i >= Math.max(0, lines.length - 6); i--) {
+    if (lines[i].trim() === SENDER_FROM_NAME_) { at = i; break; }
+  }
+  if (at < 0) return { text: body, html: '' };
+  var sigText = sigHtml.replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').toLowerCase();
+  var sigDigits = sigHtml.replace(/\D/g, '');
+  var kept = lines.slice(at).filter(function (l) {
+    var t = l.trim();
+    if (!t) return false;
+    if (t === SENDER_FROM_NAME_) return sigText.indexOf('selim') < 0;
+    var digits = t.replace(/\D/g, '');
+    if (/^\+?[\d\s().-]{8,}$/.test(t)) return sigDigits.indexOf(digits.slice(-8)) < 0; // phone
+    var url = t.replace(/^https?:\/\//i, '').replace(/^www\./i, '').replace(/\/+$/, '').toLowerCase();
+    return sigHtml.toLowerCase().indexOf(url) < 0; // link (or anything else) shown only if the signature lacks it
+  });
+  var esc = function (s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
+  var textHtml = lines.slice(0, at).concat(kept).map(function (l) { return l ? esc(l) : ''; }).join('<br>');
+  var html =
+    '<div dir="ltr">' + textHtml + '<br clear="all"><div><br></div>' +
+    '<span class="gmail_signature_prefix">-- </span><br>' +
+    '<div dir="ltr" class="gmail_signature">' + sigHtml + '</div></div>';
+  return { text: body, html: html };
 }
 
 // ============================================================================================
