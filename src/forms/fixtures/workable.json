@@ -1,0 +1,165 @@
+[
+ {
+  "fields": [
+   {
+    "id": "firstname",
+    "label": "First name",
+    "required": true,
+    "maxLength": 127,
+    "type": "text"
+   },
+   {
+    "id": "lastname",
+    "label": "Last name",
+    "required": true,
+    "maxLength": 127,
+    "type": "text"
+   },
+   {
+    "id": "email",
+    "label": "Email",
+    "required": true,
+    "maxLength": 255,
+    "type": "email"
+   },
+   {
+    "id": "phone",
+    "label": "Phone",
+    "required": true,
+    "helper": "The hiring team may use this number to contact you about this job.",
+    "maxLength": 255,
+    "type": "phone"
+   }
+  ],
+  "name": "Personal information"
+ },
+ {
+  "fields": [
+   {
+    "id": "resume",
+    "label": "Resume",
+    "required": true,
+    "maxFileSize": 12000000,
+    "supportedFileTypes": [
+     ".pdf",
+     ".doc",
+     ".docx",
+     ".odt",
+     ".rtf"
+    ],
+    "supportedMimeTypes": [
+     "application/pdf",
+     "application/msword",
+     "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+     "application/vnd.oasis.opendocument.text",
+     "application/rtf"
+    ],
+    "type": "file"
+   }
+  ],
+  "name": "Profile"
+ },
+ {
+  "fields": [
+   {
+    "id": "QA_12107963",
+    "label": "Do you have at least 4 years of commercial software development experience in backend technologies (e.g., Python, Node, Ruby, etc.)",
+    "required": true,
+    "type": "boolean"
+   },
+   {
+    "id": "QA_12100297",
+    "label": "Describe a production project where you integrated an LLM API - which model and what challenges did you face around cost or latency?",
+    "required": true,
+    "type": "paragraph"
+   },
+   {
+    "id": "QA_12100298",
+    "label": "Do you have a one-person company (individual entrepreneur)? (If not, we cannot proceed)",
+    "required": true,
+    "type": "boolean"
+   },
+   {
+    "id": "QA_12100299",
+    "label": "What is your hourly rate? Please highlight the currency.",
+    "required": true,
+    "maxLength": 127,
+    "type": "text"
+   },
+   {
+    "id": "QA_12100300",
+    "label": "What is your availability (hours/week)?",
+    "required": true,
+    "maxLength": 127,
+    "type": "text"
+   },
+   {
+    "id": "QA_12100301",
+    "label": "Are you located in CET / EET time zone? (Central European /Eastern European Time Zone)",
+    "required": true,
+    "type": "boolean"
+   },
+   {
+    "id": "QA_12100302",
+    "label": "How did you find us?",
+    "required": true,
+    "options": [
+     {
+      "name": "6313308",
+      "value": "Company website"
+     },
+     {
+      "name": "6313309",
+      "value": "Linkedin post"
+     },
+     {
+      "name": "6313310",
+      "value": "Linkedin message"
+     },
+     {
+      "name": "6313311",
+      "value": "pracuj.pl"
+     },
+     {
+      "name": "6313312",
+      "value": "theprotocol.it"
+     },
+     {
+      "name": "6313313",
+      "value": "justjoin.it"
+     },
+     {
+      "name": "6313314",
+      "value": "Other"
+     }
+    ],
+    "singleOption": false,
+    "type": "multiple"
+   },
+   {
+    "id": "QA_12100303",
+    "label": "By submitting the application, you consent to the processing of your personal data included in this form for the present recruitment-related purposes (this applies only to the data that go beyond the statutory catalog defined by Polish labor law). I’m am also interested in future recruitment processes at Monterail sp. z o.o. for similar positions and I consent to the processing of my data provided in the form for this purpose. Here you can find more information about the processing of your data. [https://www.monterail.com/privacy-policy-for-employees-and-candidates]. There you will also find detailed information about your rights. Remember, that you can withdraw your consents at any time.",
+    "required": true,
+    "type": "boolean"
+   },
+   {
+    "id": "QA_12100304",
+    "label": "Monterail is committed to high standards of ethical conduct in all business activities and to being in full compliance with all applicable laws and regulations. As a candidate for employment, you can report any irregularities or breaches to us - see our internal whistleblower procedure for further details https://a.storyblok.com/f/202591/x/da08ce142d/procedure-for-internal-reporting-monterail.pdf",
+    "required": true,
+    "type": "boolean"
+   }
+  ],
+  "name": "Details"
+ },
+ {
+  "fields": [
+   {
+    "id": "gdpr",
+    "onlyTrueAllowed": true,
+    "required": true,
+    "type": "boolean",
+    "url": "https://apply.workable.com/monterail/gdpr_policy"
+   }
+  ]
+ }
+]

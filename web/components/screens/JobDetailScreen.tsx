@@ -28,7 +28,7 @@ import {
 import { toast } from "sonner";
 import { api, errorMessage } from "@/lib/api";
 import { countdown, formatTunis, timeAgo } from "@/lib/format";
-import type { JobAction, JobDetail, JobStatus } from "@/lib/types";
+import type { FormAnswer, JobAction, JobDetail, JobStatus } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -522,6 +522,7 @@ export function JobDetailScreen({ id }: { id: string }) {
                 </div>
               </Panel>
             )}
+            {a && a.formAnswers.length > 0 && <FormAnswersPanel answers={a.formAnswers} source={a.formSource} copied={copied} onCopy={copy} />}
             {job.description && (
               <Panel>
                 <PanelHeader
@@ -567,5 +568,69 @@ export function JobDetailScreen({ id }: { id: string }) {
         </div>
       )}
     </>
+  );
+}
+
+const FORM_SOURCE_LABEL: Record<string, string> = {
+  greenhouse: "Read from the Greenhouse form",
+  lever: "Read from the Lever form",
+  ashby: "Read from the Ashby form",
+  workable: "Read from the Workable form",
+  smartrecruiters: "Read from the SmartRecruiters form",
+  html: "Read from the apply page",
+  standard: "Usual questions (the form could not be read)",
+};
+
+/** Prepared answers, one per form field, each with its own copy button. */
+function FormAnswersPanel({
+  answers,
+  source,
+  copied,
+  onCopy,
+}: {
+  answers: FormAnswer[];
+  source: string;
+  copied: string | null;
+  onCopy: (text: string, what: string) => void;
+}) {
+  return (
+    <Panel>
+      <PanelHeader title="Form answers" description={FORM_SOURCE_LABEL[source] ?? "Prepared from your CV"} />
+      <ul className="divide-y divide-slate-100 border-t border-slate-100">
+        {answers.map((f, i) => {
+          const key = `Answer ${i + 1}`;
+          const isLink = f.kind === "link" && /^https?:\/\//.test(f.answer);
+          return (
+            <li key={key} className="flex items-start gap-3 px-5 py-3">
+              <div className="min-w-0 flex-1">
+                <p className="text-[13px] font-medium text-slate-500">
+                  {f.label}
+                  {f.required && <span className="text-red-600"> *</span>}
+                </p>
+                {f.answer &&
+                  (isLink ? (
+                    <a href={f.answer} target="_blank" rel="noopener noreferrer" className="mt-0.5 block break-all text-sm text-blue-600 hover:text-blue-700">
+                      {f.answer}
+                    </a>
+                  ) : (
+                    <p className="mt-0.5 whitespace-pre-line text-sm text-slate-900">{f.answer}</p>
+                  ))}
+                {f.note && (
+                  <p className="mt-1 flex items-start gap-1.5 text-xs text-amber-700">
+                    <Info className="mt-px size-3.5 shrink-0" aria-hidden />
+                    {f.note}
+                  </p>
+                )}
+              </div>
+              {f.answer && (
+                <Button variant="ghost" size="icon" className="size-8 shrink-0" aria-label={`Copy answer: ${f.label}`} onClick={() => onCopy(f.answer, key)}>
+                  {copied === key ? <Check className="text-emerald-600" /> : <Copy />}
+                </Button>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </Panel>
   );
 }

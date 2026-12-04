@@ -39,6 +39,10 @@ function printApply(res: ApplySummary, dry: boolean): void {
       for (const r of manual) console.log(`  - ${cut(r.title, 45)} (${cut(r.company, 22)}): ${r.manualReasons.join('; ')}`);
     }
   }
+  if (res.forms) {
+    const by = Object.entries(res.forms.bySource).map(([k, v]) => `${k} ${v}`).join(', ');
+    console.log(`\nForm answers: ${res.forms.filled} filled${by ? ` (${by})` : ''}, ${res.forms.failed} failed, ${res.forms.pending} kit(s) were waiting`);
+  }
   for (const w of res.warnings) console.warn(`WARNING: ${w}`);
 }
 

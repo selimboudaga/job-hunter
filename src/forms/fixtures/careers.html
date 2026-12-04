@@ -1,0 +1,17 @@
+<!-- A company careers page with a search form and an application form (fictional). -->
+<html><body>
+<form role="search" action="/"><input type="text" name="s"></form>
+<form action="/apply" method="post" enctype="multipart/form-data">
+ <label for="fn">Prénom *</label><input id="fn" name="first_name" required>
+ <label for="ln">Nom *</label><input id="ln" name="last_name" required>
+ <label for="em">E-mail *</label><input id="em" type="email" name="email" required>
+ <label for="exp">Années d'expérience</label><input id="exp" type="number" name="years">
+ <fieldset><legend>Êtes-vous disponible immédiatement ?</legend>
+  <label><input type="radio" name="dispo" value="oui"> Oui</label>
+  <label><input type="radio" name="dispo" value="non"> Non</label>
+ </fieldset>
+ <label for="lvl">Niveau</label><select id="lvl" name="level"><option value="">-- Choisir --</option><option>Junior</option><option>Confirmé</option></select>
+ <label for="msg">Message</label><textarea id="msg" name="message"></textarea>
+ <label for="cv">CV (PDF) *</label><input id="cv" type="file" name="cv" required>
+ <input type="hidden" name="token" value="x"><button type="submit">Envoyer</button>
+</form></body></html>

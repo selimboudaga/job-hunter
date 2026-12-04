@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { sheets_v4 } from '@googleapis/sheets';
+import type { FillOptions, FillSummary } from '../forms/fill.js';
 import type { BuildLetters, DriveUploader, LetterInput, LetterOutput, PdfRenderer } from '../letters/types.js';
 import { APPLICATIONS, CONFIG, JOBS } from '../sheet/schema.js';
 import { lazyPdfRenderer, nextSendSlot, pdfFileName, resolveTimeZone, runApply, type ApplyDeps, type SendWindow } from './apply.js';
@@ -201,11 +202,13 @@ function fakes(opts: { failChecks?: (i: LetterInput) => string[]; uploaderAvaila
     },
   };
   const pageCount = (bytes: Uint8Array) => opts.pages?.(new TextDecoder().decode(bytes)) ?? 1;
-  const deps: ApplyDeps = { buildLetters, pdf, pageCount, now: () => NOW, random: () => 0.5 };
+  const deps: ApplyDeps = { buildLetters, pdf, pageCount, now: () => NOW, random: () => 0.5, fillForms: async () => NO_FORMS };
   if (!opts.noUploader) deps.uploader = uploader;
   else deps.uploader = { available: () => false, upload: async () => assert.fail('must not upload') };
   return { deps, builds, renders, uploads, closed };
 }
+
+const NO_FORMS: FillSummary = { pending: 0, filled: 0, failed: 0, items: [], bySource: {}, warnings: [] };
 
 const result = (res: Awaited<ReturnType<typeof runApply>>, id: string) => {
   const r = res.results.find((x) => x.jobId === id);
@@ -240,7 +243,7 @@ test('runApply selects New jobs with score >= review_threshold and no applicatio
 
 test('runApply with nothing eligible loads nothing and writes nothing', async () => {
   const f = seed([emailJob('low', { score: 10 })]);
-  const res = await runApply(f.api, 'sheet', { dryRun: false }, { now: () => NOW, buildLetters: () => assert.fail('no build') });
+  const res = await runApply(f.api, 'sheet', { dryRun: false }, { now: () => NOW, buildLetters: () => assert.fail('no build'), fillForms: async () => NO_FORMS });
   assert.equal(res.considered, 0);
   assert.equal(f.appends.length, 0);
   assert.equal(f.batchUpdates.length, 0);
@@ -565,4 +568,46 @@ test('resolveTimeZone: company zone, else config zone, else Africa/Tunis', () =>
   assert.equal(resolveTimeZone('Europe/Paris', 'Africa/Tunis'), 'Europe/Paris');
   assert.equal(resolveTimeZone(' ', 'Europe/Berlin'), 'Europe/Berlin');
   assert.equal(resolveTimeZone('Paris', 'nope'), 'Africa/Tunis');
+});
+
+// ---------------------------------------------------------------- form answers pass
+
+test('runApply: form answers run after the kits are written, not in dry runs, and a failure never blocks the kits', async () => {
+  const calls: FillOptions[] = [];
+  let appsAtCall = 0;
+  const f = seed([emailJob('portal', { apply_method: 'portal', score: 60 })]);
+  const { deps } = fakes();
+  deps.fillForms = async (_api, _id, o) => {
+    calls.push(o);
+    appsAtCall = f.rows('applications').length;
+    return { pending: 1, filled: 1, failed: 0, items: [], bySource: { standard: 1 }, warnings: [] };
+  };
+  const res = await runApply(f.api, 'sheet', { dryRun: false }, deps);
+  assert.equal(calls.length, 1);
+  assert.deepEqual(calls[0], { dryRun: false, limit: 12 });
+  assert.equal(appsAtCall, 1, 'kit appended before the form pass');
+  assert.deepEqual(res.forms, { pending: 1, filled: 1, failed: 0, bySource: { standard: 1 } });
+
+  // dry run: no form pass
+  calls.length = 0;
+  await runApply(seed([emailJob('p2', { apply_method: 'portal', score: 60 })]).api, 'sheet', { dryRun: true }, deps);
+  assert.equal(calls.length, 0);
+
+  // failure: kit still written, warning, retried next run
+  const g = seed([emailJob('p3', { apply_method: 'portal', score: 60 })]);
+  const failing = fakes().deps;
+  failing.fillForms = async () => {
+    throw new Error('LLM down');
+  };
+  const res3 = await runApply(g.api, 'sheet', { dryRun: false }, failing);
+  assert.equal(res3.kits, 1);
+  assert.equal(g.rows('applications').length, 1);
+  assert.ok(res3.warnings.some((w) => /form answers step failed \(LLM down\); retried next run/.test(w)));
+
+  // nothing eligible: the pass still runs (retries earlier kits); formLimit 0 turns it off
+  calls.length = 0;
+  await runApply(seed([]).api, 'sheet', { dryRun: false }, deps);
+  assert.equal(calls.length, 1);
+  await runApply(seed([]).api, 'sheet', { dryRun: false, formLimit: 0 }, deps);
+  assert.equal(calls.length, 1);
 });

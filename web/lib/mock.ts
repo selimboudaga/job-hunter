@@ -358,6 +358,22 @@ const seeds: Seed[] = [
   },
 ];
 
+const MOCK_FORM_ANSWERS: ApplicationDetail["formAnswers"] = [
+  { label: "First name", answer: "Selim", kind: "text", required: true, note: "" },
+  { label: "Email", answer: "selim@example.com", kind: "text", required: true, note: "" },
+  { label: "Resume", answer: "", kind: "file", required: true, note: "Upload cv_en.pdf" },
+  { label: "Years of experience with SQL", answer: "1", kind: "number", required: false, note: "SQL counted via PostgreSQL and MySQL (internships and projects)." },
+  {
+    label: "Why do you want to join us?",
+    answer: "You build multi-tenant SaaS on Node.js and React, which is what I built at my last internship: a NestJS/MongoDB backend with secure REST APIs, shipped to production with CI/CD.",
+    kind: "long",
+    required: true,
+    note: "",
+  },
+  { label: "GitHub", answer: "https://github.com/example", kind: "link", required: false, note: "" },
+  { label: "Gender", answer: "", kind: "choice", required: false, note: "Voluntary, your choice" },
+];
+
 function build(s: Seed): JobDetail {
   const lang = s.lang ?? "en";
   const application = s.kit
@@ -370,6 +386,7 @@ function build(s: Seed): JobDetail {
             ? `Bonjour,\n\nJe vous adresse ma candidature au poste de ${s.title}. Vous trouverez mon CV en pièce jointe.\n\nCordialement,\nSelim Boudagga`
             : `Hello${s.kit.toName ? " " + s.kit.toName : ""},\n\nI would like to apply for the ${s.title} position at ${s.company}. Please find my CV attached.\n\nKind regards,\nSelim Boudagga`,
         coverLetterText: letter(lang, s.title, s.company, s.source),
+        ...((s.kit.channel ?? "manual") === "manual" ? { formSource: "workable", formAnswers: MOCK_FORM_ANSWERS } : {}),
         ...s.kit,
       })
     : null;

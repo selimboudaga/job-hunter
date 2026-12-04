@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import type { sheets_v4 } from '@googleapis/sheets';
+import type { FillOptions, FillSummary } from '../forms/fill.js';
 import type { BuildLetters, Contact, DriveUploader, Lang, LetterJob, LetterOutput, LetterSlots, PdfRenderer } from '../letters/types.js';
 import { fold, termMatcher } from '../lib/text.js';
 import { parseDate, toTunisIso } from '../lib/time.js';
@@ -15,12 +16,18 @@ import { SheetTable, type RowObject } from '../sheet/table.js';
  *
  * NOT enforced here (done by the Apps Script sender in the next build step): the daily cap (daily_cap, 8/day) and
  * dry_run (send_status DryRun instead of sending). This step only prepares and queues.
+ *
+ * Form answers (src/forms): after the kits are written, manual kits without form answers (the new ones first, then
+ * earlier failures) get them, up to formLimit per run. A failure never blocks a kit: its answers stay empty and are
+ * retried next run. Skipped in dry runs (nothing was written).
  */
 
 export interface ApplyOptions {
   dryRun: boolean;
   /** Max kits per run (default DEFAULT_LIMIT). */
   limit?: number;
+  /** Max kits that get form answers per run (default DEFAULT_FORM_LIMIT; 0 = off). */
+  formLimit?: number;
 }
 
 export interface ApplyDeps {
@@ -31,6 +38,8 @@ export interface ApplyDeps {
   uploader?: DriveUploader;
   now?: () => Date;
   random?: () => number;
+  /** Form-answers pass (default: fillMissingFormAnswers from src/forms/fill.ts). */
+  fillForms?: (api: sheets_v4.Sheets, spreadsheetId: string, opts: FillOptions) => Promise<FillSummary>;
 }
 
 export interface ApplyResult {
@@ -69,9 +78,13 @@ export interface ApplySummary {
   warnings: string[];
   /** Best score first. */
   results: ApplyResult[];
+  /** Form-answers pass (absent in dry runs or when formLimit is 0). */
+  forms?: { pending: number; filled: number; failed: number; bySource: Record<string, number> };
 }
 
 export const DEFAULT_LIMIT = 40;
+/** Kits that get form answers per run (one LLM call each, ~20-40 s). */
+export const DEFAULT_FORM_LIMIT = 12;
 const DEFAULT_TZ = 'Africa/Tunis';
 /** Job statuses that mean "we already applied to this company". */
 const ACTIVE_STATUSES: ReadonlySet<string> = new Set(['Queued', 'Sent', 'Replied', 'Followed-up', 'Interview', 'Offer']);
@@ -311,7 +324,23 @@ export async function runApply(api: sheets_v4.Sheets, spreadsheetId: string, opt
     warnings,
     results: [],
   };
-  if (selected.length === 0) return summary;
+  const withForms = async (): Promise<ApplySummary> => {
+    const formLimit = opts.formLimit ?? DEFAULT_FORM_LIMIT;
+    if (opts.dryRun || formLimit <= 0) return summary;
+    try {
+      const fill = deps.fillForms ?? (await import('../forms/fill.js')).fillMissingFormAnswers;
+      const res = await fill(api, spreadsheetId, { dryRun: false, limit: formLimit });
+      summary.forms = { pending: res.pending, filled: res.filled, failed: res.failed, bySource: res.bySource };
+      for (const it of res.items) {
+        if (it.error) warnings.push(`form answers not prepared for "${it.title}" (${it.company}): ${it.error}; retried next run`);
+      }
+      warnings.push(...res.warnings.map((w) => `form answers: ${w}`));
+    } catch (err) {
+      warnings.push(`form answers step failed (${errorMessage(err)}); retried next run`);
+    }
+    return summary;
+  };
+  if (selected.length === 0) return withForms();
 
   // ---- cooldown data: last contact per company
   const windowStart = now.getTime() - cooldownDays * 86_400_000;
@@ -520,5 +549,5 @@ export async function runApply(api: sheets_v4.Sheets, spreadsheetId: string, opt
     const { missing } = await jobsTable.updateById(jobUpdates);
     for (const id of missing) warnings.push(`job ${id} disappeared from the Sheet before its status was updated (application row written)`);
   }
-  return summary;
+  return withForms();
 }
