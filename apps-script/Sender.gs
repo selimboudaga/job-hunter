@@ -113,13 +113,18 @@ function senderRun_(stats) {
     jobById: {},
     contacts: null, // loaded on the first real send
     attempts: 0,
+    // spontaneous applications (approved by Selim in the app): their own daily cap, no job, no follow-up
+    spontCap: Math.max(0, Math.floor(cfg.number('spontaneous_daily_cap', 10))),
+    spontAttempts: 0,
   };
   readTable_('jobs').rows.forEach(function (j) { ctx.jobById[senderStr_(j.id)] = j; });
   ctx.usedToday = senderCountToday_(ctx.apps, ctx.today);
+  ctx.spontUsedToday = senderCountToday_(ctx.apps, ctx.today, 'spontaneous');
 
   var candidates = [];
   ctx.apps.forEach(function (a) {
-    if (senderStr_(a.channel) !== 'email' || senderStr_(a.send_status) !== 'Pending') return;
+    var channel = senderStr_(a.channel);
+    if ((channel !== 'email' && channel !== 'spontaneous') || senderStr_(a.send_status) !== 'Pending') return;
     var at = parseIso_(senderStr_(a.send_after));
     if (!at) return senderSkip_(stats, 'no send_after');
     if (at.getTime() > now.getTime()) return senderSkip_(stats, 'not due');
@@ -142,7 +147,8 @@ function senderRun_(stats) {
 /** One application. Returns 'sent' | 'dryRun' | 'cancelled' | 'failed' | 'skipped:<reason>'. */
 function senderProcess_(app, ctx) {
   var appId = senderStr_(app.id);
-  var job = ctx.jobById[senderStr_(app.job_id)] || null;
+  var spont = senderStr_(app.channel) === 'spontaneous';
+  var job = spont ? null : ctx.jobById[senderStr_(app.job_id)] || null;
 
   // A previous run sent it but could not write the Sheet: finalize, never send twice.
   var pending = ctx.props.getProperty(SENDER_PROP_PREFIX_ + appId);
@@ -155,30 +161,41 @@ function senderProcess_(app, ctx) {
     }
     console.warn('Application ' + appId + ' was already sent (' + info.sentAt + '): finalizing the Sheet rows only.');
     senderFinalizeSent_(app, job, info, ctx);
-    if (senderTunisDate_(parseIso_(info.sentAt) || ctx.now) === ctx.today) ctx.usedToday++;
+    if (senderTunisDate_(parseIso_(info.sentAt) || ctx.now) === ctx.today) {
+      if (spont) ctx.spontUsedToday++;
+      else ctx.usedToday++;
+    }
     return 'sent';
   }
 
-  // 1. still wanted?
-  if (!job) return senderCancel_(app, null, ctx, 'job not found (job_id ' + senderStr_(app.job_id) + ')');
-  var jobStatus = senderStr_(job.status);
-  if (jobStatus !== 'Queued') return senderCancel_(app, null, ctx, 'job status is ' + (jobStatus || 'empty'));
-  var linked = senderStr_(job.application_id);
-  if (linked && linked !== appId) return senderCancel_(app, null, ctx, 'job is linked to another application (' + linked + ')');
+  // 1. still wanted? (a spontaneous application has no job: Selim's approval is the check)
+  if (!spont) {
+    if (!job) return senderCancel_(app, null, ctx, 'job not found (job_id ' + senderStr_(app.job_id) + ')');
+    var jobStatus = senderStr_(job.status);
+    if (jobStatus !== 'Queued') return senderCancel_(app, null, ctx, 'job status is ' + (jobStatus || 'empty'));
+    var linked = senderStr_(job.application_id);
+    if (linked && linked !== appId) return senderCancel_(app, null, ctx, 'job is linked to another application (' + linked + ')');
+  }
 
   // 2. company cooldown
   var cooldown = senderCooldown_(app, ctx);
   if (cooldown) return senderCancel_(app, job, ctx, 'company cooldown: ' + cooldown);
 
-  // 3. business hours in the company's time zone
-  var tz = senderValidTz_(job.company_timezone) ? senderStr_(job.company_timezone) : senderValidTz_(ctx.configTz) ? ctx.configTz : SENDER_DEFAULT_TZ_;
+  // 3. business hours in the company's time zone (Tunisian companies for spontaneous applications)
+  var tz = job && senderValidTz_(job.company_timezone) ? senderStr_(job.company_timezone) : senderValidTz_(ctx.configTz) ? ctx.configTz : SENDER_DEFAULT_TZ_;
   if (!senderInBusinessHours_(ctx.now, tz, ctx.hours, ctx.days)) return 'skipped:outside business hours';
 
-  // 4. limits
-  if (ctx.usedToday >= ctx.cap) return 'skipped:daily cap';
-  if (ctx.attempts >= ctx.cap) return 'skipped:run limit';
+  // 4. limits (separate budgets: daily_cap for job emails, spontaneous_daily_cap for spontaneous ones)
+  if (spont) {
+    if (ctx.spontUsedToday >= ctx.spontCap) return 'skipped:spontaneous daily cap';
+    if (ctx.spontAttempts >= ctx.spontCap) return 'skipped:run limit';
+  } else {
+    if (ctx.usedToday >= ctx.cap) return 'skipped:daily cap';
+    if (ctx.attempts >= ctx.cap) return 'skipped:run limit';
+  }
   if (!ctx.dryRun && MailApp.getRemainingDailyQuota() < SENDER_MIN_MAIL_QUOTA_) return 'skipped:mail quota';
-  ctx.attempts++;
+  if (spont) ctx.spontAttempts++;
+  else ctx.attempts++;
 
   // 5. content + attachments (also in dry run, so a broken CV link shows up before going live)
   var to = senderStr_(app.to_email);
@@ -201,8 +218,9 @@ function senderProcess_(app, ctx) {
   // 6. dry run
   if (ctx.dryRun) {
     senderUpdateApp_(app, { send_status: 'DryRun', sent_at: ctx.nowIso, error: '' });
-    senderUpdateJob_(job, { status: 'Review', updated_at: ctx.nowIso });
-    ctx.usedToday++;
+    if (job) senderUpdateJob_(job, { status: 'Review', updated_at: ctx.nowIso });
+    if (spont) ctx.spontUsedToday++;
+    else ctx.usedToday++;
     console.log('DRY RUN (not sent): to ' + to + ' | "' + subject + '" | ' + names + ' | ' + senderStr_(app.company) + ' (' + tz + ')');
     return 'dryRun';
   }
@@ -216,7 +234,8 @@ function senderProcess_(app, ctx) {
     try { draft.deleteDraft(); } catch (_) { /* best effort */ }
     return senderFail_(app, ctx, 'Gmail send failed: ' + senderErr_(err), job);
   }
-  ctx.usedToday++;
+  if (spont) ctx.spontUsedToday++;
+  else ctx.usedToday++;
   var sentInfo = { sentAt: toTunisIso_(new Date()), messageId: '', threadId: '' };
   try {
     sentInfo.messageId = message.getId();
@@ -246,7 +265,8 @@ function senderFinalizeSent_(app, job, info, ctx) {
     sent_at: info.sentAt,
     gmail_thread_id: info.threadId || '',
     gmail_message_id: info.messageId || '',
-    followup_due_at: toTunisIso_(new Date(sentAt.getTime() + ctx.followupMs)),
+    // spontaneous applications get no follow-up (Selim's rule)
+    followup_due_at: senderStr_(app.channel) === 'spontaneous' ? '' : toTunisIso_(new Date(sentAt.getTime() + ctx.followupMs)),
     error: '',
   });
   SpreadsheetApp.flush();
@@ -344,10 +364,11 @@ function senderUpsertContact_(app, ctx, whenIso) {
  * Emails counted against daily_cap today (Tunis date): Sent/DryRun sent today + follow-ups sent today.
  * Only rows the bot emails (channel = email): applications Selim marks "Applied" himself don't use the budget.
  */
-function senderCountToday_(apps, today) {
+function senderCountToday_(apps, today, channel) {
+  var want = channel || 'email';
   var n = 0;
   apps.forEach(function (a) {
-    if (senderStr_(a.channel) !== 'email') return;
+    if (senderStr_(a.channel) !== want) return;
     var status = senderStr_(a.send_status);
     var sent = parseIso_(senderStr_(a.sent_at));
     if ((status === 'Sent' || status === 'DryRun') && sent && senderTunisDate_(sent) === today) n++;

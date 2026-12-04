@@ -4,7 +4,7 @@
  * NEXT_PUBLIC_MOCK=1 (inlined at build time) serves fixtures from ./mock instead of the network. When it is not set,
  * the mock module is never imported, so production builds cannot use it unless built with that variable.
  */
-import type { Insights, JobCard, JobDetail, JobPatch, JobsView, Stats } from "./types";
+import type { Insights, JobCard, JobDetail, JobPatch, JobsView, SpontaneousItem, Stats } from "./types";
 
 export const MOCK = process.env.NEXT_PUBLIC_MOCK === "1";
 
@@ -83,7 +83,16 @@ export const api = {
   stats: () => request<Stats>("GET", "/api/stats"),
   insights: () => request<Insights>("GET", "/api/insights"),
   setDryRun: (dryRun: boolean) => request<Stats>("PATCH", "/api/config", { dryRun }),
+
+  spontaneous: async (status: SpontaneousView) => {
+    const res = await request<{ items: SpontaneousItem[] }>("GET", `/api/spontaneous?status=${status}`);
+    return res.items;
+  },
+  approveSpontaneous: (ids: string[]) => request<{ approved: number }>("POST", "/api/spontaneous/approve", { ids }),
+  skipSpontaneous: (ids: string[]) => request<{ skipped: number }>("POST", "/api/spontaneous/skip", { ids }),
 };
+
+export type SpontaneousView = "approval" | "queued" | "sent" | "skipped";
 
 export function errorMessage(e: unknown): string {
   if (e instanceof ApiError) return e.message;

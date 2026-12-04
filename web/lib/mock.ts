@@ -2,7 +2,7 @@
  * DEV-ONLY fixtures for the UI (loaded by ./api.ts only when NEXT_PUBLIC_MOCK=1). In-memory, resets on reload.
  * Companies are fictional.
  */
-import type { ApplicationDetail, Insights, JobCard, JobDetail, JobStatus, JobsView, Stats } from "./types";
+import type { ApplicationDetail, Insights, JobCard, JobDetail, JobStatus, JobsView, SpontaneousItem, Stats } from "./types";
 
 const NOW = Date.now();
 const HOUR = 3_600_000;
@@ -476,7 +476,7 @@ function stats(): Stats {
       interview: count("Interview"),
       offer: count("Offer"),
       newToday: 2,
-      approval: 0,
+      approval: spontaneous.filter((i) => i.status === "Approval").length,
     },
     dryRun,
     lastRunAt: iso(-2 * HOUR - 14 * 60_000),
@@ -593,6 +593,37 @@ function touch(j: JobDetail, patch: Partial<JobDetail>): JobDetail {
 const json = (status: number, data: unknown = null) => ({ status, data });
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
+const SPONT_BODY = `Madame, Monsieur,
+
+J'ai le plaisir de vous adresser ma candidature spontanée pour un poste d'ingénieur logiciel junior au sein de votre société. Ingénieur logiciel basé à Sousse, diplômé de l'ISSAT Sousse en 2026, je dispose d'une expérience concrète avec Node.js, NestJS, React et TypeScript.
+
+Vous trouverez ci-joint mon CV.
+
+Bien cordialement,
+Selim Boudagga`;
+
+const spontaneous: SpontaneousItem[] = [
+  ["sp-1", "Atlas Code", "Sousse", "recrutement@atlascode.example", "Approval"],
+  ["sp-2", "Medina Soft", "Monastir", "contact@medinasoft.example", "Approval"],
+  ["sp-3", "Carthage Apps", "Tunis", "rh@carthageapps.example", "Approval"],
+  ["sp-4", "Sahel Data", "Sousse", "jobs@saheldata.example", "Sent"],
+].map(([id, company, city, toEmail, status]) => ({
+  id,
+  company,
+  website: `https://www.${company.toLowerCase().replace(/\s+/g, "")}.example`,
+  city,
+  toEmail,
+  emailSourceUrl: `https://www.${company.toLowerCase().replace(/\s+/g, "")}.example/contact`,
+  language: "fr",
+  subject: "Candidature spontanée – Ingénieur logiciel full-stack junior – Selim Boudagga",
+  body: SPONT_BODY,
+  status: status as SpontaneousItem["status"],
+  queuedAt: iso(-3 * HOUR),
+  sentAt: status === "Sent" ? iso(-DAY) : "",
+  lastReplyAt: "",
+  error: "",
+}));
+
 export async function mockFetch(method: string, path: string, body?: unknown): Promise<{ status: number; data: unknown }> {
   await sleep(250 + Math.random() * 250);
   const url = new URL(path, "http://mock.local");
@@ -600,6 +631,22 @@ export async function mockFetch(method: string, path: string, body?: unknown): P
 
   if (p === "/api/stats") return json(200, stats());
   if (p === "/api/insights") return json(200, insights());
+  if (p === "/api/spontaneous" && method === "GET") {
+    const want: Record<string, string[]> = { approval: ["Approval"], queued: ["Pending"], sent: ["Sent", "DryRun", "Failed"], skipped: ["Cancelled"] };
+    const st = want[url.searchParams.get("status") ?? "approval"] ?? ["Approval"];
+    return json(200, { items: spontaneous.filter((i) => st.includes(i.status)) });
+  }
+  if ((p === "/api/spontaneous/approve" || p === "/api/spontaneous/skip") && method === "POST") {
+    const ids = (body as { ids?: string[] }).ids ?? [];
+    let n = 0;
+    for (const i of spontaneous) {
+      if (ids.includes(i.id) && i.status === "Approval") {
+        i.status = p.endsWith("approve") ? "Pending" : "Cancelled";
+        n++;
+      }
+    }
+    return json(200, p.endsWith("approve") ? { approved: n } : { skipped: n });
+  }
   if (p === "/api/config" && method === "PATCH") {
     dryRun = !!(body as { dryRun?: boolean }).dryRun;
     return json(200, stats());

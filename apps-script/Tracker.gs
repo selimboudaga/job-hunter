@@ -79,6 +79,19 @@ function trackApplications() {
   };
 
   appsTable.rows.forEach(function (app) {
+    if (String(app.channel).trim() === 'spontaneous') {
+      if (String(app.send_status).trim() !== 'Sent' || !String(app.gmail_thread_id).trim()) return;
+      var sentSp = parseIso_(app.sent_at);
+      if (!sentSp || now.getTime() - sentSp.getTime() > TRACKER_LATE_DAYS_ * 86400000) return;
+      stats.tracked++;
+      try {
+        trackerSpontaneous_(app, ctx);
+      } catch (err) {
+        stats.errors++;
+        console.error('trackApplications: spontaneous ' + app.id + ' (' + app.company + '): ' + trackerErr_(err));
+      }
+      return;
+    }
     if (String(app.channel).trim() !== 'email' || String(app.send_status).trim() !== 'Sent' || !String(app.gmail_thread_id).trim()) return;
     var job = jobsById[String(app.job_id).trim()];
     if (!job) return;
@@ -105,6 +118,33 @@ function trackApplications() {
       ' (daily budget used ' + ctx.budgetUsed + '/' + ctx.dailyCap + ')'
   );
   return stats;
+}
+
+/**
+ * Spontaneous application (no job, no follow-up, never closed): records the latest human reply, or marks it Failed
+ * when the address bounced. Throws on unexpected errors (caught by the loop).
+ */
+function trackerSpontaneous_(app, ctx) {
+  var sentAt = parseIso_(app.sent_at);
+  var thread = GmailApp.getThreadById(String(app.gmail_thread_id).trim());
+  if (!thread) throw new Error('Gmail thread ' + app.gmail_thread_id + ' not found');
+  var known = Math.max(sentAt.getTime(), trackerTime_(app.last_reply_at));
+  if (thread.getLastMessageDate().getTime() <= known + 1000) return; // nothing new
+  var scan = trackerScan_(thread, sentAt, ctx.mine);
+  ctx.stats.autoIgnored += scan.autoReplies;
+  if (scan.replies.length) {
+    var last = scan.replies[scan.replies.length - 1];
+    var lastIso = toTunisIso_(last.getDate());
+    if (lastIso !== String(app.last_reply_at).trim()) {
+      updateById_('applications', trackerUpd_(app.id, { last_reply_at: lastIso, reply_snippet: trackerSnippet_(last.getPlainBody()) }));
+      ctx.stats.replies++;
+    }
+    return;
+  }
+  if (scan.bounces.length && !String(app.last_reply_at).trim()) {
+    updateById_('applications', trackerUpd_(app.id, { send_status: 'Failed', error: 'bounced: ' + trackerBounceReason_(scan.bounces[scan.bounces.length - 1]) }));
+    ctx.stats.bounces++;
+  }
 }
 
 /** One application. Throws on unexpected errors (caught by the loop). */

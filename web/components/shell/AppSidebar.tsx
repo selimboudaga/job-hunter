@@ -27,7 +27,7 @@ import { InlineScript } from "./InlineScript";
 import { NAV, navIdFor, type NavId, type NavItem } from "./nav";
 
 const GROUPS: { label: string; items: NavId[] }[] = [
-  { label: "Pipeline", items: ["dashboard", "review", "queued", "applied", "explore"] },
+  { label: "Pipeline", items: ["dashboard", "review", "queued", "applied", "explore", "spontaneous"] },
   { label: "Analyze", items: ["insights"] },
 ];
 

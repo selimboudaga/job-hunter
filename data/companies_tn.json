@@ -1,0 +1,164 @@
+{
+  "companies": [
+    {
+      "name": "Galilink Technology",
+      "website": "https://www.galilink.com",
+      "city": "Sousse",
+      "email": "recrutement@galilink.tn",
+      "source_url": "https://www.galilink.com/contact/",
+      "generic": false,
+      "note": "Hires junior graduates (2025-2026) in Sousse/Monastir.",
+      "language": "fr"
+    },
+    {
+      "name": "NEOSEN IO",
+      "website": "https://www.neosen.io",
+      "city": "Sousse",
+      "email": "contact@neosen.io",
+      "source_url": "https://www.neosen.io/",
+      "generic": true,
+      "note": "Posted developer jobs in Sousse (Tanitjobs).",
+      "language": "fr"
+    },
+    {
+      "name": "Responsive Web Systems",
+      "website": "https://responsive-web-systems.com",
+      "city": "Sousse",
+      "email": "contact@responsive-web-systems.com",
+      "source_url": "https://responsive-web-systems.com/",
+      "generic": true,
+      "note": "Web and mobile agency in Sousse.",
+      "language": "fr"
+    },
+    {
+      "name": "Satoripop",
+      "website": "https://www.satoripop.com",
+      "city": "Tunis",
+      "email": "hello@satoripop.com",
+      "source_url": "https://www.satoripop.com/",
+      "generic": true,
+      "note": "Digital agency, offices in Tunis and Sousse.",
+      "language": "fr"
+    },
+    {
+      "name": "Altersis",
+      "website": "https://www.altersis.com",
+      "city": "Tunis",
+      "email": "recrutement@altersis.com",
+      "source_url": "https://www.altersis.com/fr/contact/",
+      "generic": false,
+      "note": "",
+      "language": "fr"
+    },
+    {
+      "name": "Medianet",
+      "website": "https://www.medianet-group.com",
+      "city": "Tunis",
+      "email": "recrutement@medianet.com.tn",
+      "source_url": "https://www.medianet-group.com/fr/contactez-nous",
+      "generic": false,
+      "note": "",
+      "language": "fr"
+    },
+    {
+      "name": "Netcom",
+      "website": "https://netcom.tn",
+      "city": "Tunis",
+      "email": "grh@netcom.tn",
+      "source_url": "https://netcom.tn/contact/",
+      "generic": false,
+      "note": "",
+      "language": "fr"
+    },
+    {
+      "name": "STEPS",
+      "website": "https://steps.tn",
+      "city": "Tunis",
+      "email": "rh@steps.tn",
+      "source_url": "https://steps.tn/carrieres",
+      "generic": false,
+      "note": "",
+      "language": "fr"
+    },
+    {
+      "name": "Focus Corporation",
+      "website": "https://focus-corporation.com",
+      "city": "Tunis",
+      "email": "recruit@focus-corporation.com",
+      "source_url": "https://jobs.focus-corporation.com/",
+      "generic": false,
+      "note": "",
+      "language": "fr"
+    },
+    {
+      "name": "Tritux",
+      "website": "https://tritux.com",
+      "city": "Tunis",
+      "email": "info@tritux.com",
+      "source_url": "https://tritux.com/",
+      "generic": true,
+      "note": "",
+      "language": "fr"
+    },
+    {
+      "name": "Advyteam",
+      "website": "https://www.advyteam.com",
+      "city": "Tunis",
+      "email": "contact@advyteam.com",
+      "source_url": "https://www.advyteam.com/",
+      "generic": true,
+      "note": "",
+      "language": "fr"
+    },
+    {
+      "name": "BFI Groupe",
+      "website": "https://bfigroupe.com",
+      "city": "Tunis",
+      "email": "contact@bfigroupe.com",
+      "source_url": "https://bfigroupe.com/",
+      "generic": true,
+      "note": "",
+      "language": "fr"
+    },
+    {
+      "name": "Zeta Box",
+      "website": "https://zeta-box.com",
+      "city": "Sfax",
+      "email": "contact@zeta-box.com",
+      "source_url": "https://zeta-box.com/",
+      "generic": true,
+      "note": "",
+      "language": "fr"
+    },
+    {
+      "name": "Linkers IT",
+      "website": "https://www.linkersit.com",
+      "city": "Nabeul",
+      "email": "contact@linkersit.com",
+      "source_url": "https://www.linkersit.com/",
+      "generic": true,
+      "note": "Posted developer jobs (Nabeul).",
+      "language": "fr"
+    },
+    {
+      "name": "Novatis",
+      "website": "https://www.novatis.tn",
+      "city": "Tunis",
+      "email": "contact@novatis.tn",
+      "source_url": "https://www.novatis.tn/",
+      "generic": true,
+      "note": "",
+      "language": "fr"
+    },
+    {
+      "name": "Arab Soft",
+      "website": "https://www.arabsoft.com.tn",
+      "city": "Tunis",
+      "email": "arabsoft@arabsoft.com.tn",
+      "source_url": "https://www.arabsoft.com.tn/",
+      "generic": true,
+      "note": "Software publisher.",
+      "language": "fr"
+    }
+  ]
+}

@@ -1,7 +1,7 @@
-import { ChartColumn, Clock, Compass, Inbox, LayoutDashboard, Send, Settings, type LucideIcon } from "lucide-react";
+import { Building2, ChartColumn, Clock, Compass, Inbox, LayoutDashboard, Send, Settings, type LucideIcon } from "lucide-react";
 import type { Stats } from "@/lib/types";
 
-export type NavId = "dashboard" | "review" | "queued" | "applied" | "explore" | "insights" | "settings";
+export type NavId = "dashboard" | "review" | "queued" | "applied" | "explore" | "spontaneous" | "insights" | "settings";
 
 export interface NavItem {
   id: NavId;
@@ -17,6 +17,7 @@ export const NAV: Record<NavId, NavItem> = {
   queued: { id: "queued", href: "/queued", label: "Queued", Icon: Clock, count: (s) => s.counts.queued },
   applied: { id: "applied", href: "/applied", label: "Applied", Icon: Send },
   explore: { id: "explore", href: "/explore", label: "Explore", Icon: Compass },
+  spontaneous: { id: "spontaneous", href: "/spontaneous", label: "Companies", Icon: Building2, count: (s) => s.counts.approval },
   insights: { id: "insights", href: "/insights", label: "Insights", Icon: ChartColumn },
   settings: { id: "settings", href: "/settings", label: "Settings", Icon: Settings },
 };

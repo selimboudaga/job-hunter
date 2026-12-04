@@ -10,6 +10,8 @@ import { lazyPdfRenderer, runApply, type ApplySummary } from '../src/pipeline/ap
 import { collect, type CollectResult } from '../src/pipeline/collect.js';
 import { runScoring, SCORE_BANDS, type ScoringSummary } from '../src/pipeline/score.js';
 import { getSheetId, getSheetsClient } from '../src/sheet/client.js';
+import { runSpontaneous, type SpontaneousSummary } from '../src/spontaneous/run.js';
+import { printSpontaneous } from './spontaneous.js';
 
 const args = process.argv.slice(2);
 const dryRun = args.includes('--dry-run');
@@ -134,6 +136,20 @@ function stepSummary(
   return `${out.join('\n')}\n`;
 }
 
+function spontaneousSummaryMd(sp: SpontaneousSummary | undefined, spErr: unknown): string {
+  const out: string[] = ['', '### Spontaneous applications', ''];
+  if (!sp) out.push(`**Spontaneous drafting crashed:** ${md(errLine(spErr))}`);
+  else {
+    out.push(`Drafted **${sp.drafted.length}**, waiting for approval ${sp.waiting + (dryRun ? 0 : sp.drafted.length)}, companies available ${sp.available}`);
+    if (sp.drafted.length) {
+      out.push('', '| Company | City | To |', '|---|---|---|');
+      for (const d of sp.drafted) out.push(`| ${md(d.company)} | ${md(d.city)} | ${md(d.toEmail)} |`);
+    }
+    if (sp.warnings.length) out.push('', `${sp.warnings.length} warning(s), see the job log.`);
+  }
+  return `${out.join('\n')}\n`;
+}
+
 async function main(): Promise<number> {
   const api = getSheetsClient();
   const sheetId = getSheetId();
@@ -171,16 +187,28 @@ async function main(): Promise<number> {
     await pdf.close().catch((err: unknown) => console.warn(`WARNING: could not close the PDF renderer: ${errLine(err)}`));
   }
 
+  // spontaneous applications: drafts waiting for Selim's approval (nothing is sent here)
+  let sp: SpontaneousSummary | undefined;
+  let spErr: unknown;
+  try {
+    sp = await runSpontaneous(api, sheetId, { dryRun });
+    console.log(`\n== spontaneous ${dryRun ? '[DRY RUN] ' : ''}`);
+    printSpontaneous(sp, dryRun);
+  } catch (err) {
+    spErr = err;
+    console.error(`ERROR in spontaneous: ${errText(err)}`);
+  }
+
   const summaryFile = process.env.GITHUB_STEP_SUMMARY;
   if (summaryFile) {
     try {
-      appendFileSync(summaryFile, stepSummary(col, colErr, sc, scErr, ap, apErr));
+      appendFileSync(summaryFile, stepSummary(col, colErr, sc, scErr, ap, apErr) + spontaneousSummaryMd(sp, spErr));
     } catch (err) {
       console.warn(`WARNING: could not write the step summary: ${errLine(err)}`);
     }
   }
   if (dryRun) console.log('\nDry run: nothing written.');
-  return col && sc && ap ? 0 : 1;
+  return col && sc && ap && sp ? 0 : 1;
 }
 
 main().then(
