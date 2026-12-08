@@ -195,7 +195,7 @@ function senderProcess_(app, ctx) {
     if (ctx.usedToday >= ctx.cap) return 'skipped:daily cap';
     if (ctx.attempts >= ctx.cap) return 'skipped:run limit';
   }
-  if (!ctx.dryRun && MailApp.getRemainingDailyQuota() < SENDER_MIN_MAIL_QUOTA_) return 'skipped:mail quota';
+  if (!ctx.dryRun && senderQuotaLow_(ctx)) return 'skipped:mail quota';
   if (spont) ctx.spontAttempts++;
   else ctx.attempts++;
 
@@ -461,6 +461,23 @@ function senderCooldown_(app, ctx) {
     if (!sent || sent.getTime() >= since) return 'application ' + status + ' ' + (senderStr_(other.sent_at) || '(no date)');
   }
   return '';
+}
+
+/**
+ * true when Gmail's daily quota is almost used. MailApp.getRemainingDailyQuota() needs the script.send_mail scope,
+ * which the manifest does not request (GmailApp sends with mail.google.com): when it throws, the check is skipped
+ * (warned once per run). The daily caps (10 + 8) stay far below Gmail's limit, and a send Gmail refuses
+ * still marks the row Failed with Gmail's message.
+ */
+function senderQuotaLow_(ctx) {
+  if (ctx.quotaUnavailable) return false;
+  try {
+    return MailApp.getRemainingDailyQuota() < SENDER_MIN_MAIL_QUOTA_;
+  } catch (err) {
+    ctx.quotaUnavailable = true;
+    console.warn('Mail quota not readable (' + senderErr_(err) + '): check skipped, daily caps still apply.');
+    return false;
+  }
 }
 
 function senderCompanyKey_(row) {
