@@ -91,7 +91,8 @@ test('list params validation', () => {
   assert.throws(() => params('view=nope'), HttpError);
   assert.throws(() => params('view=explore&minScore=abc'), HttpError);
   assert.throws(() => params('view=explore&limit=0'), HttpError);
-  assert.equal(params('view=explore&limit=5000').limit, 300);
+  assert.equal(params('view=explore&limit=5000').limit, 2000);
+  assert.equal(params('view=explore').limit, 2000, 'no silent cap: the whole list by default');
   assert.equal(params('').view, 'review');
 });
 
@@ -188,7 +189,12 @@ test('cancel: Queued + Pending only', async () => {
 test('stats + dry run toggle', async () => {
   const { sheet, store } = setup();
   const st = await getStats(store, Date.parse('2026-12-01T12:00:00+01:00'));
-  assert.deepEqual(st.counts, { review: 2, queued: 2, applied: 1, replied: 0, interview: 1, offer: 0, newToday: 2, approval: 0 });
+  const { appliedAll, explore, ...rest } = st.counts;
+  assert.deepEqual(rest, { review: 2, queued: 2, applied: 1, replied: 0, interview: 1, offer: 0, newToday: 2, approval: 0 });
+  // sidebar counts = the number of cards on the Applied and Explore screens
+  assert.equal(appliedAll, (await listJobs(store, params('view=applied'))).length);
+  assert.equal(explore, (await listJobs(store, params('view=explore'))).length);
+  assert.ok(appliedAll >= 2 && explore >= 1, `${appliedAll} applied, ${explore} explore`);
   assert.equal(st.dryRun, true);
   assert.equal(st.lastRunAt, '2026-12-01T06:00:05+01:00');
   assert.deepEqual(st.sources.map((x) => [x.source, x.fetched, x.alert, x.error]), [['Remotive', 12, false, ''], ['Keejob', 0, true, 'timeout']]);

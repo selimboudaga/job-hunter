@@ -103,6 +103,8 @@ export interface Stats {
     offer: number;
     newToday: number; // kits created in the last 24 h
     approval: number; // spontaneous applications waiting for Selim's approval
+    appliedAll: number; // the Applied screen: Sent, Followed-up, Replied, Interview, Offer
+    explore: number; // the Explore screen: status New with a score
   };
   dryRun: boolean;
   lastRunAt: string; // '' if no run yet

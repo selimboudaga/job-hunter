@@ -477,6 +477,8 @@ function stats(): Stats {
       offer: count("Offer"),
       newToday: 2,
       approval: spontaneous.filter((i) => i.status === "Approval").length,
+      appliedAll: count("Sent", "Followed-up", "Replied", "Interview", "Offer"),
+      explore: all.filter((j) => j.status === "New" && j.score !== null).length,
     },
     dryRun,
     lastRunAt: iso(-2 * HOUR - 14 * 60_000),

@@ -227,6 +227,12 @@ export interface ListParams {
   limit?: number;
 }
 
+/**
+ * Most cards one list returns. Lists show every matching job by default (the sidebar counts are totals; a silent
+ * cap of 100 hid 163 Explore jobs on 2026-12-09); ?limit= asks for fewer (Dashboard picks = 5).
+ */
+const MAX_LIST = 2000;
+
 /** Parses ?view=&q=&minScore=&limit= (400 on invalid values). */
 export function parseListParams(sp: URLSearchParams): ListParams {
   const view = (sp.get('view') ?? 'review') as JobsView;
@@ -239,11 +245,11 @@ export function parseListParams(sp: URLSearchParams): ListParams {
     if (!Number.isFinite(minScore) || minScore < 0 || minScore > 100) throw new HttpError(400, 'minScore must be 0-100.');
   }
   const limitRaw = sp.get('limit');
-  let limit = 100;
+  let limit = MAX_LIST;
   if (limitRaw !== null && limitRaw.trim() !== '') {
     limit = Number(limitRaw);
     if (!Number.isInteger(limit) || limit < 1) throw new HttpError(400, 'limit must be a positive integer.');
-    limit = Math.min(limit, 300);
+    limit = Math.min(limit, MAX_LIST);
   }
   return { view, q: q || undefined, minScore, limit };
 }
@@ -266,7 +272,7 @@ export async function listJobs(store: SheetStore, p: ListParams): Promise<JobCar
   const byUpdated = (a: JobCard, b: JobCard) => desc(time(a.updatedAt), time(b.updatedAt));
   const bySendAfter = (a: JobCard, b: JobCard) => asc(time(a.sendAfter), time(b.sendAfter)) || byScore(a, b);
   cards.sort(p.view === 'review' || p.view === 'explore' ? byScore : p.view === 'queued' ? bySendAfter : byUpdated);
-  return cards.slice(0, p.limit ?? 100);
+  return cards.slice(0, p.limit ?? MAX_LIST);
 }
 
 // ---------------------------------------------------------------- GET /api/jobs/:id
@@ -384,7 +390,7 @@ function configBool(read: ReadResult, key: string, fallback: boolean): boolean {
 
 export async function getStats(store: SheetStore, nowMs = Date.now()): Promise<Stats> {
   const read = await store.read({
-    jobs: ['status'],
+    jobs: ['status', 'score'],
     applications: ['queued_at', 'channel', 'send_status'],
     config: ['value'],
     source_health: ['run_id', 'run_at', 'source', 'fetched', 'new_after_dedupe', 'passed_filter', 'error', 'alert'],
@@ -426,6 +432,9 @@ export async function getStats(store: SheetStore, nowMs = Date.now()): Promise<S
       offer: count('Offer'),
       newToday,
       approval: read.applications!.rows.filter((a) => s(a, 'channel') === 'spontaneous' && s(a, 'send_status') === 'Approval').length,
+      // same rules as the Applied and Explore lists (VIEW_STATUSES, explore = New with a score)
+      appliedAll: count(...VIEW_STATUSES.applied),
+      explore: read.jobs!.rows.filter((j) => VIEW_STATUSES.explore.includes(statusOf(j) as JobStatus) && scoreOf(j) !== null).length,
     },
     dryRun: configBool(read, 'dry_run', true), // unreadable value: safe side (same as Apps Script)
     lastRunAt: last ? s(last, 'run_at') : '',
